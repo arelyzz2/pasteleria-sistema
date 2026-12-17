@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PedidoBusiness.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">pasteleria-api</a> &gt; <a href="index.source.html" class="el_package">com.pasteleria.business</a> &gt; <span class="el_source">PedidoBusiness.java</span></div><h1>PedidoBusiness.java</h1><pre class="source lang-java linenums">package com.pasteleria.business;
+
+import com.pasteleria.dto.request.PedidoRequest;
+import com.pasteleria.dto.response.PedidoResponse;
+import com.pasteleria.entity.Pedido;
+import com.pasteleria.repository.PedidoRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+import java.util.Set;
+
+@Service
+public class PedidoBusiness {
+
+<span class="fc" id="L17">    private static final Set&lt;String&gt; ESTADOS = Set.of(&quot;RECIBIDO&quot;, &quot;EN_PREPARACION&quot;, &quot;LISTO&quot;, &quot;ENTREGADO&quot;, &quot;CANCELADO&quot;);</span>
+    private final PedidoRepository pedidoRepository;
+
+<span class="fc" id="L20">    public PedidoBusiness(PedidoRepository pedidoRepository) {</span>
+<span class="fc" id="L21">        this.pedidoRepository = pedidoRepository;</span>
+<span class="fc" id="L22">    }</span>
+
+    public List&lt;PedidoResponse&gt; listar() {
+<span class="fc" id="L25">        return pedidoRepository.findAllByOrderByCreadoEnDesc().stream().map(this::toResponse).toList();</span>
+    }
+
+    public PedidoResponse crear(PedidoRequest request) {
+<span class="pc bpc" id="L29" title="1 of 4 branches missed.">        if (request.getClienteNombre() == null || request.getClienteNombre().isBlank()</span>
+<span class="pc bpc" id="L30" title="2 of 4 branches missed.">                || request.getClienteCorreo() == null || request.getClienteCorreo().isBlank()</span>
+<span class="pc bpc" id="L31" title="2 of 4 branches missed.">                || request.getDetalle() == null || request.getDetalle().isBlank()</span>
+<span class="pc bpc" id="L32" title="1 of 4 branches missed.">                || request.getTotal() == null || request.getTotal() &lt;= 0) {</span>
+<span class="fc" id="L33">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Completa tus datos y agrega productos al pedido&quot;);</span>
+        }
+
+<span class="fc" id="L36">        Pedido pedido = new Pedido();</span>
+<span class="fc" id="L37">        pedido.setClienteNombre(request.getClienteNombre().trim());</span>
+<span class="fc" id="L38">        pedido.setClienteCorreo(request.getClienteCorreo().trim().toLowerCase());</span>
+<span class="fc" id="L39">        pedido.setDetalle(request.getDetalle());</span>
+<span class="fc" id="L40">        pedido.setTotal(request.getTotal());</span>
+<span class="fc" id="L41">        pedido.setEstado(&quot;RECIBIDO&quot;);</span>
+<span class="fc" id="L42">        return toResponse(pedidoRepository.save(pedido));</span>
+    }
+
+    public PedidoResponse cambiarEstado(Long id, String estado) {
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        String estadoNormalizado = estado == null ? &quot;&quot; : estado.trim().toUpperCase();</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        if (!ESTADOS.contains(estadoNormalizado)) {</span>
+<span class="fc" id="L48">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Estado de pedido no válido&quot;);</span>
+        }
+<span class="fc" id="L50">        Pedido pedido = pedidoRepository.findById(id)</span>
+<span class="fc" id="L51">                .orElseThrow(() -&gt; new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Pedido no encontrado&quot;));</span>
+<span class="fc" id="L52">        pedido.setEstado(estadoNormalizado);</span>
+<span class="fc" id="L53">        return toResponse(pedidoRepository.save(pedido));</span>
+    }
+
+    public void eliminar(Long id) {
+<span class="fc" id="L57">        Pedido pedido = pedidoRepository.findById(id)</span>
+<span class="fc" id="L58">                .orElseThrow(() -&gt; new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Pedido no encontrado&quot;));</span>
+<span class="fc" id="L59">        pedidoRepository.delete(pedido);</span>
+<span class="fc" id="L60">    }</span>
+
+    private PedidoResponse toResponse(Pedido pedido) {
+<span class="fc" id="L63">        return new PedidoResponse(pedido.getId(), pedido.getClienteNombre(), pedido.getClienteCorreo(),</span>
+<span class="fc" id="L64">                pedido.getDetalle(), pedido.getTotal(), pedido.getEstado(), pedido.getCreadoEn());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

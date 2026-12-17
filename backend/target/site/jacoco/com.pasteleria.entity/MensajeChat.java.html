@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MensajeChat.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">pasteleria-api</a> &gt; <a href="index.source.html" class="el_package">com.pasteleria.entity</a> &gt; <span class="el_source">MensajeChat.java</span></div><h1>MensajeChat.java</h1><pre class="source lang-java linenums">package com.pasteleria.entity;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = &quot;mensajes_chat&quot;)
+public class MensajeChat {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String clienteNombre;
+    private String clienteCorreo;
+
+    @Column(length = 1200, nullable = false)
+    private String texto;
+
+    private String colorPreferido;
+    private String remitente;
+    private LocalDateTime creadoEn;
+
+<span class="fc" id="L24">    public MensajeChat() {}</span>
+
+    @PrePersist
+    void alCrear() {
+<span class="nc bnc" id="L28" title="All 2 branches missed.">        if (creadoEn == null) creadoEn = LocalDateTime.now();</span>
+<span class="nc" id="L29">    }</span>
+
+<span class="fc" id="L31">    public Long getId() { return id; }</span>
+<span class="fc" id="L32">    public void setId(Long id) { this.id = id; }</span>
+<span class="fc" id="L33">    public String getClienteNombre() { return clienteNombre; }</span>
+<span class="fc" id="L34">    public void setClienteNombre(String clienteNombre) { this.clienteNombre = clienteNombre; }</span>
+<span class="fc" id="L35">    public String getClienteCorreo() { return clienteCorreo; }</span>
+<span class="fc" id="L36">    public void setClienteCorreo(String clienteCorreo) { this.clienteCorreo = clienteCorreo; }</span>
+<span class="fc" id="L37">    public String getTexto() { return texto; }</span>
+<span class="fc" id="L38">    public void setTexto(String texto) { this.texto = texto; }</span>
+<span class="fc" id="L39">    public String getColorPreferido() { return colorPreferido; }</span>
+<span class="fc" id="L40">    public void setColorPreferido(String colorPreferido) { this.colorPreferido = colorPreferido; }</span>
+<span class="fc" id="L41">    public String getRemitente() { return remitente; }</span>
+<span class="fc" id="L42">    public void setRemitente(String remitente) { this.remitente = remitente; }</span>
+<span class="fc" id="L43">    public LocalDateTime getCreadoEn() { return creadoEn; }</span>
+<span class="fc" id="L44">    public void setCreadoEn(LocalDateTime creadoEn) { this.creadoEn = creadoEn; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

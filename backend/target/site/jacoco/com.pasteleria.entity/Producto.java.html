@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Producto.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">pasteleria-api</a> &gt; <a href="index.source.html" class="el_package">com.pasteleria.entity</a> &gt; <span class="el_source">Producto.java</span></div><h1>Producto.java</h1><pre class="source lang-java linenums">package com.pasteleria.entity;
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = &quot;productos&quot;)
+public class Producto {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String nombre;
+    private Double precio;      // Precio base o precio mínimo (ej: 70.00)
+    private Double precioMax;   // Opcional: precio máximo para rangos (ej: 125.00), null si es precio único
+
+    private String categoria;   // Ej: &quot;Tortas y postres&quot;, &quot;Rollos DC&quot;, &quot;Cheesecakes&quot;, &quot;Pastelería Salada&quot;
+<span class="pc" id="L18">    private Boolean recomendado = true;</span>
+
+    @Column(length = 600)
+    private String descripcion;
+
+    @Lob
+    private String imagenUrl;
+
+<span class="fc" id="L26">    public Producto() {}</span>
+
+    // Constructor original (mantiene compatibilidad con tu código existente)
+<span class="nc" id="L29">    public Producto(String nombre, Double precio, String descripcion, String imagenUrl) {</span>
+<span class="nc" id="L30">        this.nombre = nombre;</span>
+<span class="nc" id="L31">        this.precio = precio;</span>
+<span class="nc" id="L32">        this.descripcion = descripcion;</span>
+<span class="nc" id="L33">        this.imagenUrl = imagenUrl;</span>
+<span class="nc" id="L34">    }</span>
+
+    // Constructor completo para el nuevo catálogo
+<span class="nc" id="L37">    public Producto(String nombre, Double precio, Double precioMax, String categoria, Boolean recomendado, String descripcion, String imagenUrl) {</span>
+<span class="nc" id="L38">        this.nombre = nombre;</span>
+<span class="nc" id="L39">        this.precio = precio;</span>
+<span class="nc" id="L40">        this.precioMax = precioMax;</span>
+<span class="nc" id="L41">        this.categoria = categoria;</span>
+<span class="nc" id="L42">        this.recomendado = recomendado;</span>
+<span class="nc" id="L43">        this.descripcion = descripcion;</span>
+<span class="nc" id="L44">        this.imagenUrl = imagenUrl;</span>
+<span class="nc" id="L45">    }</span>
+
+<span class="fc" id="L47">    public Long getId() { return id; }</span>
+<span class="fc" id="L48">    public void setId(Long id) { this.id = id; }</span>
+
+<span class="fc" id="L50">    public String getNombre() { return nombre; }</span>
+<span class="fc" id="L51">    public void setNombre(String nombre) { this.nombre = nombre; }</span>
+
+<span class="fc" id="L53">    public Double getPrecio() { return precio; }</span>
+<span class="fc" id="L54">    public void setPrecio(Double precio) { this.precio = precio; }</span>
+
+<span class="nc" id="L56">    public Double getPrecioMax() { return precioMax; }</span>
+<span class="nc" id="L57">    public void setPrecioMax(Double precioMax) { this.precioMax = precioMax; }</span>
+
+<span class="nc" id="L59">    public String getCategoria() { return categoria; }</span>
+<span class="nc" id="L60">    public void setCategoria(String categoria) { this.categoria = categoria; }</span>
+
+<span class="nc" id="L62">    public Boolean getRecomendado() { return recomendado; }</span>
+<span class="nc" id="L63">    public void setRecomendado(Boolean recomendado) { this.recomendado = recomendado; }</span>
+
+<span class="fc" id="L65">    public String getDescripcion() { return descripcion; }</span>
+<span class="fc" id="L66">    public void setDescripcion(String descripcion) { this.descripcion = descripcion; }</span>
+
+<span class="fc" id="L68">    public String getImagenUrl() { return imagenUrl; }</span>
+<span class="fc" id="L69">    public void setImagenUrl(String imagenUrl) { this.imagenUrl = imagenUrl; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

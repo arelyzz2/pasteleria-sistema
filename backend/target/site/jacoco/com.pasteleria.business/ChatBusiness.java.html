@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ChatBusiness.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">pasteleria-api</a> &gt; <a href="index.source.html" class="el_package">com.pasteleria.business</a> &gt; <span class="el_source">ChatBusiness.java</span></div><h1>ChatBusiness.java</h1><pre class="source lang-java linenums">package com.pasteleria.business;
+
+import com.pasteleria.dto.request.MensajeChatRequest;
+import com.pasteleria.dto.response.MensajeChatResponse;
+import com.pasteleria.entity.MensajeChat;
+import com.pasteleria.repository.MensajeChatRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+import java.util.Set;
+
+@Service
+public class ChatBusiness {
+
+<span class="fc" id="L17">    private static final Set&lt;String&gt; REMITENTES = Set.of(&quot;CLIENTE&quot;, &quot;ADMIN&quot;);</span>
+    private final MensajeChatRepository mensajeRepository;
+
+<span class="fc" id="L20">    public ChatBusiness(MensajeChatRepository mensajeRepository) {</span>
+<span class="fc" id="L21">        this.mensajeRepository = mensajeRepository;</span>
+<span class="fc" id="L22">    }</span>
+
+    public List&lt;MensajeChatResponse&gt; listar(String correo) {
+<span class="fc bfc" id="L25" title="All 4 branches covered.">        List&lt;MensajeChat&gt; mensajes = correo == null || correo.isBlank()</span>
+<span class="fc" id="L26">                ? mensajeRepository.findAllByOrderByCreadoEnAsc()</span>
+<span class="fc" id="L27">                : mensajeRepository.findByClienteCorreoIgnoreCaseOrderByCreadoEnAsc(correo.trim());</span>
+<span class="fc" id="L28">        return mensajes.stream().map(this::toResponse).toList();</span>
+    }
+
+    public MensajeChatResponse enviar(MensajeChatRequest request) {
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        String correo = request.getClienteCorreo() == null ? &quot;&quot; : request.getClienteCorreo().trim().toLowerCase();</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        String texto = request.getTexto() == null ? &quot;&quot; : request.getTexto().trim();</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        String remitente = request.getRemitente() == null ? &quot;&quot; : request.getRemitente().trim().toUpperCase();</span>
+<span class="pc bpc" id="L35" title="1 of 4 branches missed.">        if (request.getClienteNombre() == null || request.getClienteNombre().isBlank()</span>
+<span class="pc bpc" id="L36" title="2 of 6 branches missed.">                || correo.isBlank() || texto.isBlank() || texto.length() &gt; 1200</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">                || !REMITENTES.contains(remitente)) {</span>
+<span class="fc" id="L38">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Completa los datos para enviar el mensaje&quot;);</span>
+        }
+
+<span class="fc" id="L41">        MensajeChat mensaje = new MensajeChat();</span>
+<span class="fc" id="L42">        mensaje.setClienteNombre(request.getClienteNombre().trim());</span>
+<span class="fc" id="L43">        mensaje.setClienteCorreo(correo);</span>
+<span class="fc" id="L44">        mensaje.setTexto(texto);</span>
+<span class="fc" id="L45">        mensaje.setColorPreferido(request.getColorPreferido());</span>
+<span class="fc" id="L46">        mensaje.setRemitente(remitente);</span>
+<span class="fc" id="L47">        return toResponse(mensajeRepository.save(mensaje));</span>
+    }
+
+    private MensajeChatResponse toResponse(MensajeChat mensaje) {
+<span class="fc" id="L51">        return new MensajeChatResponse(mensaje.getId(), mensaje.getClienteNombre(), mensaje.getClienteCorreo(),</span>
+<span class="fc" id="L52">                mensaje.getTexto(), mensaje.getColorPreferido(), mensaje.getRemitente(), mensaje.getCreadoEn());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
