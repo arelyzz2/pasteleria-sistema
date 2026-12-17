@@ -1,0 +1,346 @@
+<app-topbar titulo="Dulce Administrador" />
+
+<div class="admin-shell">
+  <aside class="admin-sidebar" aria-label="Módulos de administración">
+    <div class="sidebar-intro">
+      <span class="sidebar-mark" aria-hidden="true">✦</span>
+      <div><strong>Panel de gestión</strong><small>Pastelería artesanal</small></div>
+    </div>
+    <nav class="admin-nav">
+      <button type="button" [class.active]="seccion() === 'perfil'" (click)="seleccionarSeccion('perfil')">
+        <span class="nav-icon" aria-hidden="true">◉</span> Perfil
+      </button>
+      <button type="button" [class.active]="seccion() === 'pedidos'" (click)="seleccionarSeccion('pedidos')">
+        <span class="nav-icon" aria-hidden="true">▤</span> Pedidos recibidos
+        @if (pedidos().length) { <span class="nav-count">{{ pedidos().length }}</span> }
+      </button>
+      <button type="button" [class.active]="seccion() === 'pagos'" (click)="seleccionarSeccion('pagos')">
+        <span class="nav-icon" aria-hidden="true">◇</span> Pagos Yape
+        @if (pagosRecibidos().length) { <span class="nav-count">{{ pagosRecibidos().length }}</span> }
+      </button>
+      <button type="button" [class.active]="seccion() === 'productos'" (click)="seleccionarSeccion('productos')">
+        <span class="nav-icon" aria-hidden="true">♧</span> Productos
+      </button>
+      <button type="button" [class.active]="seccion() === 'chat'" (click)="seleccionarSeccion('chat')">
+        <span class="nav-icon" aria-hidden="true">☏</span> Chat personalizado
+        @if (conversaciones().length) { <span class="nav-count">{{ conversaciones().length }}</span> }
+      </button>
+    </nav>
+    <div class="sidebar-foot">
+      <span class="sidebar-avatar">{{ auth.usuario()?.nombre?.charAt(0) || 'D' }}</span>
+      <span><strong>{{ perfilNombre || auth.usuario()?.nombre || 'Administración' }}</strong><small>Administradora</small></span>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <div class="page-heading">
+      <div>
+        <span class="eyebrow">DULCE CAPRICHO · ADMINISTRACIÓN</span>
+        <h1>
+          @switch (seccion()) {
+            @case ('perfil') { Mi perfil }
+            @case ('pedidos') { Pedidos recibidos }
+            @case ('pagos') { Pagos recibidos por Yape }
+            @case ('productos') { Catálogo de productos }
+            @case ('chat') { Atención personalizada }
+          }
+        </h1>
+        <p>Organiza cada detalle de tu pastelería desde un solo lugar.</p>
+      </div>
+      <span class="today-badge">Hecho con cariño ✦</span>
+    </div>
+
+    @if (aviso()) {
+      <div class="admin-alert" [class.success]="avisoCorrecto()" role="status">{{ aviso() }}</div>
+    }
+
+    @if (seccion() === 'perfil') {
+      <section class="module-card profile-card" aria-labelledby="profile-title">
+        <div class="module-heading">
+          <div><span class="eyebrow">TU CUENTA</span><h2 id="profile-title">Perfil del negocio</h2></div>
+          <span class="profile-stamp">DC</span>
+        </div>
+        <p class="module-description">Actualiza los datos que aparecen en tu sesión de administración.</p>
+        <form class="profile-form" (ngSubmit)="guardarPerfil()">
+          <label>Nombre
+            <input [(ngModel)]="perfilNombre" name="perfilNombre" autocomplete="name" required />
+          </label>
+          <label>Correo electrónico
+            <input [(ngModel)]="perfilCorreo" name="perfilCorreo" type="email" autocomplete="email" required />
+          </label>
+          <label>Teléfono de contacto
+            <input [(ngModel)]="perfilTelefono" name="perfilTelefono" type="tel" autocomplete="tel" placeholder="Tu teléfono" />
+          </label>
+          <label>Número o alias de Yape
+            <input [(ngModel)]="yapeNumero" name="yapeNumero" type="tel" autocomplete="off" placeholder="Añade tu número de Yape" />
+          </label>
+          <div class="field-wide yape-config-field">
+            <span>Código QR de Yape</span>
+            <div class="yape-admin-upload">
+              <label class="upload-control">
+                <span aria-hidden="true">＋</span>
+                <span><strong>Subir QR</strong><small>Imagen hasta 1.5 MB · guardada localmente</small></span>
+                <input type="file" accept="image/*" (change)="cargarQrYape($event)" />
+              </label>
+              @if (yapeQrDataUrl) {
+                <div class="yape-admin-preview">
+                  <img [src]="yapeQrDataUrl" alt="Vista previa del QR de Yape" />
+                  <button class="quiet-button" type="button" (click)="quitarQrYape()">Quitar QR</button>
+                </div>
+              }
+            </div>
+          </div>
+          <div class="profile-note field-wide">Perfil, número y QR de Yape se guardan solo en este navegador; no modifican la cuenta del servidor ni se sincronizan con otros dispositivos.</div>
+          <button class="primary-button" type="submit">Guardar perfil</button>
+        </form>
+      </section>
+    }
+
+    @if (seccion() === 'pedidos') {
+      <section class="module-card" aria-labelledby="orders-title">
+        <div class="module-heading">
+          <div><span class="eyebrow">VENTAS</span><h2 id="orders-title">Pedidos recibidos</h2></div>
+          <button class="quiet-button" type="button" (click)="cargarPedidos()">Actualizar</button>
+        </div>
+        @if (errorPedidos()) {
+          <div class="inline-error" role="alert">{{ errorPedidos() }}</div>
+        } @else if (pedidosCargando()) {
+          <p class="empty-state">Cargando pedidos...</p>
+        } @else if (!pedidos().length) {
+          <div class="empty-state"><span>♡</span><strong>Aún no hay pedidos</strong><p>Los nuevos pedidos de la tienda aparecerán aquí.</p></div>
+        } @else {
+          <div class="orders-toolbar">
+            <label class="orders-search">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.8" />
+                <path d="m16 16 5 5" />
+              </svg>
+              <input [ngModel]="busquedaPedidos()" (ngModelChange)="busquedaPedidos.set($event)"
+                     name="busquedaPedidos" type="search" aria-label="Buscar pedidos"
+                     placeholder="Buscar por cliente, correo, pastel o estado..." />
+            </label>
+            <span>{{ pedidosFiltrados().length }} de {{ pedidos().length }} pedidos</span>
+          </div>
+          @if (!pedidosFiltrados().length) {
+            <div class="empty-state"><span>⌕</span><strong>No encontramos pedidos</strong><p>Prueba con otro nombre, correo, producto o estado.</p></div>
+          } @else {
+            <div class="orders-list">
+              @for (pedido of pedidosFiltrados(); track pedido.id) {
+                <article class="order-card">
+                  <div class="order-topline">
+                    <div><span class="eyebrow">PEDIDO #{{ pedido.id }}</span><h3>{{ pedido.clienteNombre }}</h3></div>
+                    <select [value]="pedido.estado" (change)="cambiarEstado(pedido, $event)" [attr.aria-label]="'Estado del pedido ' + pedido.id">
+                      <option value="RECIBIDO">Recibido</option>
+                      <option value="EN_PREPARACION">En preparación</option>
+                      <option value="LISTO">Listo para entregar</option>
+                      <option value="ENTREGADO">Entregado</option>
+                      <option value="CANCELADO">Cancelado</option>
+                    </select>
+                  </div>
+                  <p class="order-email">{{ pedido.clienteCorreo }} · {{ pedido.creadoEn | date:'medium' }}</p>
+                  <p class="order-detail"><strong>Productos:</strong> {{ mensajePedido(pedido.detalle) }}</p>
+                  @if (colorPreferidoPedido(pedido.detalle); as color) {
+                    <p class="order-customization"><i [style.background-color]="color"></i> Color preferido: {{ color }}</p>
+                  }
+                  @if (indicacionesPedido(pedido.detalle); as indicaciones) {
+                    <p class="order-customization"><strong>Indicaciones:</strong> {{ indicaciones }}</p>
+                  }
+                  <div class="order-card-footer">
+                    <strong class="order-total">{{ pedido.total | currency:'PEN':'symbol-narrow':'1.2-2' }}</strong>
+                    <button class="delete-button" type="button" (click)="eliminarPedido(pedido)">Eliminar pedido</button>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        }
+      </section>
+    }
+
+    @if (seccion() === 'pagos') {
+      <section class="module-card payments-module" aria-labelledby="payments-title">
+        <div class="module-heading">
+          <div><span class="eyebrow">REGISTRO MANUAL</span><h2 id="payments-title">Pagos recibidos por Yape</h2></div>
+          <span class="payment-count">{{ pagosRecibidos().length }} registros</span>
+        </div>
+        <div class="payment-disclaimer" role="note">
+          <span aria-hidden="true">!</span>
+          <p>Registro local para control visual. No se conecta a Yape, no verifica transferencias y no emite boletas válidas.</p>
+        </div>
+        <form class="payment-form" (ngSubmit)="registrarPagoManual()">
+          <label class="field-wide">Pedido relacionado
+            <select [ngModel]="pagoPedidoId" (ngModelChange)="seleccionarPedidoParaPago($event)" name="pagoPedidoId" required>
+              <option value="" disabled>Selecciona un pedido</option>
+              @for (pedido of pedidos(); track pedido.id) {
+                <option [value]="pedido.id">#{{ pedido.id }} · {{ pedido.clienteNombre }} · {{ pedido.total | currency:'PEN':'symbol-narrow':'1.2-2' }}</option>
+              }
+            </select>
+          </label>
+          <label>Nombre del pagador
+            <input [(ngModel)]="pagoClienteNombre" name="pagoClienteNombre" required autocomplete="name" />
+          </label>
+          <label>Correo del pagador
+            <input [(ngModel)]="pagoClienteCorreo" name="pagoClienteCorreo" type="email" required autocomplete="email" />
+          </label>
+          <label>Monto recibido (S/)
+            <input [(ngModel)]="pagoMonto" name="pagoMonto" type="number" step="0.01" min="0.01" required />
+          </label>
+          <label>Código de operación
+            <input [(ngModel)]="pagoCodigoOperacion" name="pagoCodigoOperacion" required maxlength="80" placeholder="Referencia del comprobante" />
+          </label>
+          <label class="field-wide">Fecha y hora indicada
+            <input [(ngModel)]="pagoFechaHora" name="pagoFechaHora" type="datetime-local" required />
+          </label>
+          <button class="primary-button field-wide" type="submit">Registrar pago manual</button>
+        </form>
+
+        <div class="payment-records-heading">
+          <div><span class="eyebrow">HISTORIAL DEL NAVEGADOR</span><h3>Registros de pago</h3></div>
+        </div>
+        @if (!pagosRecibidos().length) {
+          <div class="empty-state"><span>◇</span><strong>Aún no hay pagos anotados</strong><p>Elige un pedido y registra manualmente los datos que recibiste.</p></div>
+        } @else {
+          <div class="payment-records">
+            @for (pago of pagosRecibidos(); track pago.id) {
+              <article class="payment-record">
+                <div class="payment-record-top">
+                  <div><span class="eyebrow">YAPE · PEDIDO #{{ pago.pedidoId }}</span><h3>{{ pago.clienteNombre }}</h3></div>
+                  <span class="payment-pending">Pendiente de verificación</span>
+                </div>
+                <div class="payment-record-grid">
+                  <p><small>Correo</small><strong>{{ pago.clienteCorreo }}</strong></p>
+                  <p><small>Monto anotado</small><strong>{{ pago.monto | currency:'PEN':'symbol-narrow':'1.2-2' }}</strong></p>
+                  <p><small>Código de operación</small><strong>{{ pago.codigoOperacion }}</strong></p>
+                  <p><small>Fecha y hora indicada</small><strong>{{ pago.fechaHora | date:'medium' }}</strong></p>
+                </div>
+                <div class="payment-order-summary"><small>Detalle asociado</small><p>{{ pago.detallePedido }}</p></div>
+                <span class="receipt-preview-label">Vista referencial para preparar una boleta · No es un comprobante tributario</span>
+              </article>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    @if (seccion() === 'productos') {
+      <section class="module-card" aria-labelledby="products-title">
+        <div class="module-heading">
+          <div><span class="eyebrow">CATÁLOGO</span><h2 id="products-title">{{ productoEnEdicion() === null ? 'Subir un producto' : 'Actualizar producto' }}</h2></div>
+          @if (productoEnEdicion() !== null) {
+            <button class="quiet-button" type="button" (click)="limpiarFormularioProducto()">Cancelar edición</button>
+          }
+        </div>
+        <p class="module-description">Agrega pasteles con foto, edita sus datos o retíralos de la tienda.</p>
+        <form class="product-form" (ngSubmit)="guardarProducto()">
+          <div class="product-fields">
+            <label>Nombre del pastel
+              <input [(ngModel)]="nombre" name="nombre" required placeholder="Ej. Torta de frutos rojos" />
+            </label>
+            <label>Precio (S/)
+              <input type="number" step="0.01" min="0" [(ngModel)]="precio" name="precio" required placeholder="45.00" />
+            </label>
+            <label class="field-wide">Descripción
+              <textarea rows="3" [(ngModel)]="descripcion" name="descripcion" placeholder="Cuéntales qué hace especial a este pastel"></textarea>
+            </label>
+          </div>
+          <div class="image-upload-row">
+            <label class="upload-control">
+              <span aria-hidden="true">＋</span>
+              <span><strong>Subir imagen</strong><small>JPG, PNG o WebP · optimizada automáticamente</small></span>
+              <input type="file" accept="image/*" (change)="cargarImagen($event)" />
+            </label>
+            @if (imagenUrl) {
+              <div class="image-preview">
+                <img [src]="imagenUrl" alt="Vista previa del producto" />
+                <button type="button" class="quiet-button" (click)="imagenUrl = ''">Quitar imagen</button>
+              </div>
+            }
+          </div>
+          <div class="form-actions">
+            <button class="primary-button" type="submit" [disabled]="guardando()">
+              {{ guardando() ? 'Guardando...' : productoEnEdicion() === null ? 'Guardar producto' : 'Actualizar producto' }}
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="module-card catalog-card" aria-labelledby="catalog-title">
+        <div class="module-heading">
+          <div><span class="eyebrow">{{ productos().length }} EN TOTAL</span><h2 id="catalog-title">Productos publicados</h2></div>
+          <button class="quiet-button" type="button" (click)="cargarProductos()">Actualizar lista</button>
+        </div>
+        @if (errorProductos()) {
+          <div class="inline-error" role="alert">{{ errorProductos() }}</div>
+        } @else if (productosCargando()) {
+          <p class="empty-state">Cargando catálogo...</p>
+        } @else if (!productos().length) {
+          <div class="empty-state"><span>✦</span><strong>Tu catálogo está listo para crecer</strong><p>Agrega tu primer pastel con el formulario de arriba.</p></div>
+        } @else {
+          <div class="catalog-list">
+            @for (producto of productos(); track producto.id) {
+              <article class="catalog-item">
+                <img [src]="producto.imagenUrl || '/images/cake-dessert.jpg'" [alt]="producto.nombre" />
+                <div class="catalog-info"><h3>{{ producto.nombre }}</h3><p>{{ producto.descripcion || 'Pastel artesanal' }}</p><strong>{{ producto.precio | currency:'PEN':'symbol-narrow':'1.2-2' }}</strong></div>
+                <div class="catalog-actions">
+                  <button class="quiet-button" type="button" (click)="editarProducto(producto)">Editar</button>
+                  <button class="delete-button" type="button" (click)="eliminarProducto(producto)">Quitar</button>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    @if (seccion() === 'chat') {
+      <section class="module-card chat-module" aria-labelledby="chat-title">
+        <div class="module-heading">
+          <div><span class="eyebrow">PEDIDOS A MEDIDA</span><h2 id="chat-title">Chat con clientes</h2></div>
+          <button class="quiet-button" type="button" (click)="cargarMensajes()">Actualizar chat</button>
+        </div>
+        @if (errorChat()) {
+          <div class="inline-error" role="alert">{{ errorChat() }}</div>
+        } @else if (chatCargando()) {
+          <p class="empty-state">Cargando conversaciones...</p>
+        } @else if (!conversaciones().length) {
+          <div class="empty-state"><span>♡</span><strong>Sin conversaciones todavía</strong><p>Las consultas de pasteles personalizados aparecerán aquí.</p></div>
+        } @else {
+          <div class="chat-layout">
+            <div class="conversation-list" aria-label="Conversaciones">
+              @for (conversacion of conversaciones(); track conversacion.correo) {
+                <button type="button" [class.active]="conversacionActiva() === conversacion.correo" (click)="abrirConversacion(conversacion.correo)">
+                  <span class="conversation-avatar">{{ conversacion.nombre.charAt(0) }}</span>
+                  <span><strong>{{ conversacion.nombre }}</strong><small>{{ conversacion.correo }}</small></span>
+                  @if (conversacion.color) { <i [style.background]="conversacion.color" [attr.aria-label]="'Color preferido ' + conversacion.color"></i> }
+                </button>
+              }
+            </div>
+            <div class="conversation-panel">
+              @if (mensajesActivos().length) {
+                <div class="conversation-heading">
+                  <div><strong>{{ mensajesActivos()[0].clienteNombre }}</strong><small>{{ mensajesActivos()[0].clienteCorreo }}</small></div>
+                  @if (mensajesActivos()[mensajesActivos().length - 1].colorPreferido; as color) {
+                    <span class="color-preference"><i [style.background]="color"></i> {{ color }}</span>
+                  }
+                </div>
+                <div class="chat-messages">
+                  @for (mensaje of mensajesActivos(); track mensaje.id) {
+                    <article class="chat-bubble" [class.from-admin]="mensaje.remitente === 'ADMIN'">
+                      <small>{{ mensaje.remitente === 'ADMIN' ? 'Dulce Capricho' : mensaje.clienteNombre }} · {{ mensaje.creadoEn | date:'short' }}</small>
+                      <p>{{ mensaje.texto }}</p>
+                      @if (mensaje.colorPreferido) { <span class="message-color"><i [style.background]="mensaje.colorPreferido"></i> Color elegido: {{ mensaje.colorPreferido }}</span> }
+                    </article>
+                  }
+                </div>
+                <form class="reply-form" (ngSubmit)="responderChat()">
+                  <input [(ngModel)]="respuestaChat" name="respuestaChat" required maxlength="1200" placeholder="Escribe una respuesta..." aria-label="Respuesta al cliente" />
+                  <button class="primary-button" type="submit">Enviar</button>
+                </form>
+              }
+            </div>
+          </div>
+        }
+      </section>
+    }
+  </main>
+</div>

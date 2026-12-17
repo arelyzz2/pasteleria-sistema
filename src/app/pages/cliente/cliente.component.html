@@ -1,0 +1,47 @@
+<header class="top">
+  <h1>🧁 Pastelería Dulce</h1>
+  <div class="user">
+    <span>Hola, {{ auth.usuario()?.nombre }}</span>
+    <button class="btn btn-secondary" type="button" (click)="auth.logout()">Cerrar sesión</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <h2>Nuestros pasteles</h2>
+
+  <form class="filtros" (ngSubmit)="buscar()">
+    <input type="text" name="nombre" [(ngModel)]="filtroNombre" placeholder="Nombre del pastel..." />
+    <input type="text" name="categoria" [(ngModel)]="filtroCategoria" placeholder="Categoría" />
+    <select name="recomendado" [(ngModel)]="filtroRecomendado">
+      <option [ngValue]="undefined">Todos</option>
+      <option [ngValue]="true">Recomendados</option>
+      <option [ngValue]="false">No recomendados</option>
+    </select>
+    <input type="number" name="precioMin" [(ngModel)]="filtroPrecioMin" placeholder="Precio mín." min="0" />
+    <input type="number" name="precioMax" [(ngModel)]="filtroPrecioMax" placeholder="Precio máx." min="0" />
+    <button class="btn btn-primary" type="submit">Filtrar</button>
+    <button class="btn btn-secondary" type="button" (click)="limpiar()">Limpiar</button>
+  </form>
+
+  @if (cargando()) {
+    <p class="loading">Cargando catálogo…</p>
+  } @else if (error()) {
+    <p class="empty">No se pudo conectar con el servidor. ¿Backend en :8081?</p>
+  } @else if (productos().length === 0) {
+    <p class="empty">No hay pasteles disponibles.</p>
+  } @else {
+    <div class="grid">
+      @for (p of productos(); track p.id) {
+        <article class="card producto">
+          <img [src]="img(p)" [alt]="p.nombre"
+               (error)="$any($event.target).src = 'https://via.placeholder.com/400x180?text=Pastel'" />
+          <div class="body">
+            <h3>{{ p.nombre }}</h3>
+            <div class="precio">{{ p.precio | currency:'PEN':'symbol-narrow':'1.2-2' }}</div>
+            <p>{{ p.descripcion }}</p>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</main>

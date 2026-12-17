@@ -1,0 +1,81 @@
+<header class="top">
+  <h1>🧁 Pastelería Dulce – Admin</h1>
+  <div class="user">
+    <span>Admin: {{ auth.usuario()?.nombre }}</span>
+    <button class="btn btn-secondary" type="button" (click)="auth.logout()">Cerrar sesión</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="layout">
+
+    <section>
+      <h2>Lista de pasteles</h2>
+      <div class="tabla-wrap card">
+        @if (cargando()) {
+          <p class="loading">Cargando…</p>
+        } @else if (error()) {
+          <p class="empty">Error al cargar productos</p>
+        } @else {
+          <table>
+            <thead>
+              <tr>
+                <th>Img</th>
+                <th>Nombre</th>
+                <th>Precio</th>
+                <th>Descripción</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of productos(); track p.id) {
+                <tr>
+                  <td>
+                    <img [src]="img(p)" alt=""
+                         (error)="$any($event.target).src = 'https://via.placeholder.com/50'" />
+                  </td>
+                  <td>{{ p.nombre }}</td>
+                  <td>{{ p.precio | currency:'PEN':'symbol-narrow':'1.2-2' }}</td>
+                  <td>{{ p.descripcion || '—' }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="4" class="empty">No hay productos</td></tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </section>
+
+    <aside class="form-card card">
+      <h2>Agregar pastel</h2>
+      <form (ngSubmit)="guardar()">
+        <div class="form-group">
+          <label for="nombre">Nombre</label>
+          <input id="nombre" [(ngModel)]="nombre" name="nombre" required placeholder="Ej: Torta de Fresa" />
+        </div>
+        <div class="form-group">
+          <label for="precio">Precio (S/)</label>
+          <input id="precio" type="number" step="0.01" min="0" [(ngModel)]="precio" name="precio"
+                 required placeholder="25.00" />
+        </div>
+        <div class="form-group">
+          <label for="descripcion">Descripción</label>
+          <textarea id="descripcion" rows="3" [(ngModel)]="descripcion" name="descripcion"
+                    placeholder="Descripción breve…"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="imagenUrl">URL de imagen</label>
+          <input id="imagenUrl" type="url" [(ngModel)]="imagenUrl" name="imagenUrl"
+                 placeholder="https://..." />
+        </div>
+        <button class="btn btn-primary btn-block" type="submit" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : 'Guardar pastel' }}
+        </button>
+      </form>
+      @if (msg()) {
+        <div class="msg" [class.ok]="msgOk()" [class.error]="!msgOk()">{{ msg() }}</div>
+      }
+    </aside>
+
+  </div>
+</main>

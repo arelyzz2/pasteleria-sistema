@@ -1,0 +1,94 @@
+/* Pastelería Dulce – tema pastel / crema */
+:root {
+  --crema: #FFF8F0;
+  --crema-2: #F5E6D3;
+  --rosa: #F8C8DC;
+  --rosa-2: #E8A0BF;
+  --chocolate: #5D4037;
+  --texto: #4A3728;
+  --blanco: #ffffff;
+  --sombra: rgba(93, 64, 55, 0.12);
+  --error: #e57373;
+  --ok: #7cb342;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--crema);
+  color: var(--texto);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+a { color: inherit; text-decoration: none; }
+
+button, input, textarea {
+  font: inherit;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.25rem;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px var(--sombra); }
+.btn-primary { background: var(--rosa-2); color: #fff; }
+.btn-secondary { background: var(--crema-2); color: var(--chocolate); }
+.btn-block { width: 100%; }
+
+.card {
+  background: var(--blanco);
+  border-radius: 14px;
+  box-shadow: 0 4px 18px var(--sombra);
+  overflow: hidden;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+  text-align: left;
+}
+.form-group label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--chocolate);
+  margin-bottom: 0.35rem;
+}
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 2px solid var(--crema-2);
+  border-radius: 10px;
+  background: var(--crema);
+  color: var(--texto);
+  outline: none;
+}
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: var(--rosa-2);
+}
+
+.msg {
+  margin-top: 0.9rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+.msg.error { background: #ffebee; color: #c62828; }
+.msg.ok { background: #e8f5e9; color: #2e7d32; }
+
+.loading, .empty {
+  text-align: center;
+  padding: 2.5rem;
+  color: #a1887f;
+}

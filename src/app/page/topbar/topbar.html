@@ -1,0 +1,7 @@
+<header class="topbar">
+  <h1>🧁 {{ titulo }}</h1>
+  <div class="user">
+    <span>{{ auth.usuario()?.nombre }}</span>
+    <button class="btn btn-secondary" type="button" (click)="auth.logout()">Cerrar sesión</button>
+  </div>
+</header>

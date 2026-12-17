@@ -1,0 +1,564 @@
+<header class="store-header">
+  <a class="store-brand" routerLink="/" aria-label="Dulce Capricho, inicio">
+    <span class="store-brand-icon" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none">
+        <path d="M10 24h28l-3 16H13l-3-16Z" />
+        <path d="M14 24a10 10 0 0 1 20 0M24 8v3M15 12l2 3M33 12l-2 3" />
+      </svg>
+    </span>
+    <span class="store-brand-name"><strong>Dulce Capricho</strong><small>Pastelería artesanal</small></span>
+  </a>
+
+  <label class="store-search">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="10.8" cy="10.8" r="6.8" />
+      <path d="m16 16 5 5" />
+    </svg>
+    <input [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)" name="busqueda"
+           type="search" aria-label="Buscar productos" placeholder="Busca tu próximo antojo..."
+           (keydown.enter)="buscarDesdeEncabezado()" />
+  </label>
+
+  <div class="store-actions">
+    <button class="header-action" type="button" [class.action-active]="soloFavoritos()"
+            (click)="alternarFavoritos()"
+            [attr.aria-label]="soloFavoritos() ? 'Quitar filtro de favoritos' : 'Mostrar favoritos'">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.7a4.8 4.8 0 0 1 8.8 2.1Z" />
+      </svg>
+      <span>Favoritos</span>
+    </button>
+    <button class="header-action cart-action" type="button" (click)="abrirCarrito()" aria-label="Abrir carrito">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6" />
+        <circle cx="10" cy="20" r="1.2" />
+        <circle cx="18" cy="20" r="1.2" />
+      </svg>
+      <span>Carrito</span>
+      @if (cantidadCarrito() > 0) {
+        <span class="cart-count">{{ cantidadCarrito() }}</span>
+      }
+    </button>
+    @if (auth.usuario()) {
+      <div class="store-account">
+        <span class="account-avatar">{{ auth.usuario()?.nombre?.charAt(0) || 'D' }}</span>
+        <span class="account-name">{{ auth.usuario()?.nombre }}</span>
+        <button type="button" class="logout-button" (click)="auth.logout()">Salir</button>
+      </div>
+    } @else {
+      <div class="store-account guest-account">
+        <a class="guest-login" routerLink="/login">Iniciar sesión</a>
+        <a class="logout-button register-button" routerLink="/login" [queryParams]="{ registro: '1' }">Regístrate</a>
+      </div>
+    }
+  </div>
+</header>
+
+<nav class="store-nav" aria-label="Navegación principal">
+  <a routerLink="/" [class.nav-current]="pagina() === 'inicio'" [attr.aria-current]="pagina() === 'inicio' ? 'page' : null">Inicio</a>
+  <a routerLink="/categorias" [class.nav-current]="pagina() === 'categorias'" [attr.aria-current]="pagina() === 'categorias' ? 'page' : null">Categorías</a>
+  <a routerLink="/tienda" (click)="limpiarFiltros()" [class.nav-current]="pagina() === 'tienda'" [attr.aria-current]="pagina() === 'tienda' ? 'page' : null">Tienda</a>
+  <a routerLink="/nosotros" [class.nav-current]="pagina() === 'nosotros'" [attr.aria-current]="pagina() === 'nosotros' ? 'page' : null">Nosotros</a>
+  <a routerLink="/historias" [class.nav-current]="pagina() === 'historias'" [attr.aria-current]="pagina() === 'historias' ? 'page' : null">Historias dulces</a>
+  <a class="nav-special" routerLink="/como-pedir" [class.nav-current]="pagina() === 'como-pedir'" [attr.aria-current]="pagina() === 'como-pedir' ? 'page' : null">Cómo pedir</a>
+</nav>
+
+<main>
+  @if (pagina() === 'inicio') {
+  <section class="shop-hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <span class="hero-kicker"><span></span> Una pausa para disfrutar</span>
+      <h1 id="hero-title">Hay días que<br />piden algo <em>dulce.</em></h1>
+      <p>Pasteles hechos con cariño, ingredientes frescos y ese sabor que siempre se siente como en casa.</p>
+      <a class="hero-button" routerLink="/tienda" (click)="limpiarFiltros()">
+        Descubrir pasteles
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+      </a>
+      <div class="hero-assurance">
+        <span class="assurance-icon" aria-hidden="true">✦</span>
+        <span><strong>Horneado con amor</strong><small>Pequeños lotes, grandes momentos</small></span>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <img src="/images/login-cake.jpg" alt="Pastel artesanal de chocolate decorado a mano" />
+      <div class="hero-image-note"><span>RECETA ARTESANAL</span><strong>Un antojo que vale la pena</strong></div>
+      <span class="hero-orbit hero-orbit-one"></span>
+      <span class="hero-orbit hero-orbit-two"></span>
+    </div>
+  </section>
+  }
+
+  @if (pagina() === 'categorias') {
+  <section class="content-section category-section" id="categorias" aria-labelledby="category-title">
+    <div class="section-heading centered-heading">
+      <span class="section-kicker">Un mundo de sabores</span>
+      <h2 id="category-title">¿Qué se te antoja hoy?</h2>
+      <p>Encuentra el dulce perfecto para cada momento.</p>
+    </div>
+
+    <div class="category-grid">
+      <button class="category-card category-tortas" type="button" (click)="seleccionarCategoria('Tortas')">
+        <img src="/images/cake-strawberry.jpg" alt="" />
+        <span class="category-overlay"></span>
+        <span class="category-caption"><small>Hechas para celebrar</small><strong>Tortas artesanales</strong><span>Ver selección <b>↗</b></span></span>
+      </button>
+      <button class="category-card category-chocolate" type="button" (click)="seleccionarCategoria('Chocolate')">
+        <img src="/images/login-cake.jpg" alt="" />
+        <span class="category-overlay"></span>
+        <span class="category-caption"><small>Intensos y deliciosos</small><strong>Tortas de chocolate</strong><span>Ver selección <b>↗</b></span></span>
+      </button>
+      <button class="category-card category-cheesecake" type="button" (click)="seleccionarCategoria('Cheesecakes')">
+        <img src="/images/cake-cream.jpg" alt="" />
+        <span class="category-overlay"></span>
+        <span class="category-caption"><small>Suaves y cremosos</small><strong>Cheesecakes</strong><span>Ver selección <b>↗</b></span></span>
+      </button>
+      <button class="category-card category-fruit" type="button" (click)="seleccionarCategoria('Frutas')">
+        <img src="/images/cake-berry.jpg" alt="" />
+        <span class="category-overlay"></span>
+        <span class="category-caption"><small>Frescos y coloridos</small><strong>Frutas y berries</strong><span>Ver selección <b>↗</b></span></span>
+      </button>
+    </div>
+  </section>
+  }
+
+  @if (pagina() === 'tienda') {
+  <section class="content-section products-section" id="productos" aria-labelledby="products-title">
+    <div class="products-heading">
+      <div class="section-heading">
+        <span class="section-kicker">Preparados para ti</span>
+        <h2 id="products-title">{{ soloFavoritos() ? 'Tus favoritos' : 'Recomendados para ti' }}</h2>
+      </div>
+      <a class="text-link" routerLink="/tienda" (click)="limpiarFiltros()">Ver todo <span>→</span></a>
+    </div>
+
+    <div class="product-toolbar">
+      <div class="category-tabs" role="group" aria-label="Filtrar por categoría">
+        @for (categoria of categorias; track categoria) {
+          <button type="button" [class.active]="categoriaActiva() === categoria"
+                  (click)="seleccionarCategoria(categoria)">{{ categoria }}</button>
+        }
+      </div>
+      <label class="products-search">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.8" />
+          <path d="m16 16 5 5" />
+        </svg>
+        <input [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)" name="busquedaCatalogo"
+               type="search" aria-label="Buscar un pastel" placeholder="Buscar un pastel o postre..." />
+      </label>
+      <span class="results-count">{{ productosFiltrados().length }} productos</span>
+    </div>
+
+    @if (cargando()) {
+      <div class="catalog-notice" role="status">
+        <span aria-hidden="true">✦</span>
+        <p><strong>Estamos preparando el catálogo.</strong> Mientras tanto, puedes explorar nuestra selección de inspiración.</p>
+      </div>
+    } @else if (error()) {
+      <div class="catalog-notice" role="status">
+        <span aria-hidden="true">✦</span>
+        <p><strong>Estás viendo nuestra selección de muestra.</strong> No pudimos conectar con el catálogo en este momento.</p>
+        <button type="button" (click)="cargarCatalogo()">Reintentar</button>
+      </div>
+    } @else if (!cargando() && usaProductosMuestra()) {
+      <div class="catalog-notice" role="note">
+        <span aria-hidden="true">✦</span>
+        <p><strong>Selección de inspiración.</strong> Las tarjetas marcadas así son ejemplos visuales para mostrar más sabores.</p>
+      </div>
+    }
+
+    @if (productosFiltrados().length > 0) {
+      <div class="product-grid">
+        @for (p of productosFiltrados(); track p.nombre) {
+          <article class="product-card">
+            <div class="product-image-wrap">
+              <img [src]="img(p)" [alt]="p.nombre" (error)="usarImagenDeRespaldo($event)" />
+              <span class="product-label">{{ p.esMuestra ? 'Inspiración' : categoriaDe(p) }}</span>
+              <button class="favorite-button" [class.is-favorite]="esFavorito(p)" type="button"
+                      (click)="alternarProductoFavorito(p)"
+                      [attr.aria-label]="esFavorito(p) ? 'Quitar de favoritos' : 'Añadir a favoritos'">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.7a4.8 4.8 0 0 1 8.8 2.1Z" />
+                </svg>
+              </button>
+            </div>
+            <div class="product-details">
+              <span class="product-rating"><span>✦</span> <small>Horneado con cariño</small></span>
+              <h3>{{ p.nombre }}</h3>
+              <p>{{ p.descripcion || 'Elaborado artesanalmente con ingredientes seleccionados.' }}</p>
+              <div class="product-buy-row">
+                <strong class="product-price">{{ p.precio | currency:'PEN':'symbol-narrow':'1.2-2' }}</strong>
+                <div class="product-quantity-control" role="group" [attr.aria-label]="'Cantidad de ' + p.nombre">
+                  <button type="button" (click)="cambiarCantidadParaAgregar(p, -1)" aria-label="Reducir cantidad">−</button>
+                  <output>{{ cantidadParaAgregar(p) }}</output>
+                  <button type="button" (click)="cambiarCantidadParaAgregar(p, 1)" aria-label="Aumentar cantidad">+</button>
+                </div>
+                <button class="add-cart-button" type="button" (click)="agregarAlCarrito(p)" [attr.aria-label]="'Añadir ' + cantidadParaAgregar(p) + ' de ' + p.nombre + ' al carrito'">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                  Añadir al pedido
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="empty-products">
+        <span aria-hidden="true">♡</span>
+        <h3>{{ soloFavoritos() ? 'Aún no tienes favoritos' : 'No encontramos productos' }}</h3>
+        <p>{{ soloFavoritos() ? 'Guarda tus pasteles preferidos con el corazón.' : 'Prueba otra búsqueda o categoría.' }}</p>
+        <button type="button" (click)="limpiarFiltros()">Ver todos los productos</button>
+      </div>
+    }
+  </section>
+  }
+
+  @if (pagina() === 'como-pedir') {
+  <section class="content-section order-guide" id="como-pedir" aria-labelledby="order-guide-title">
+    <div class="order-guide-heading">
+      <div class="section-heading">
+        <span class="section-kicker">Un pedido a tu manera</span>
+        <h2 id="order-guide-title">Algo rico, en unos pasos.</h2>
+        <p>Elige tus favoritos, ajusta las cantidades y cuéntanos cómo lo imaginaste.</p>
+      </div>
+      <a class="hero-button" routerLink="/tienda" (click)="limpiarFiltros()">Explorar el catálogo <span>→</span></a>
+    </div>
+    <div class="order-steps">
+      <article><span>01</span><div><strong>Elige tus sabores</strong><p>Busca por nombre o categoría y arma tu selección.</p></div></article>
+      <article><span>02</span><div><strong>Personaliza el pedido</strong><p>Indica la cantidad, el color y los detalles especiales.</p></div></article>
+      <article><span>03</span><div><strong>Confirma con nosotros</strong><p>Revisamos disponibilidad, entrega y pago antes de preparar.</p></div></article>
+    </div>
+  </section>
+  }
+
+  @if (pagina() === 'inicio') {
+  <section class="promo-section" id="promociones" aria-label="Promociones">
+    <article class="promo-card promo-lilac">
+      <div>
+        <span class="promo-kicker">Un detalle especial</span>
+        <h2>Endulza<br />su momento.</h2>
+        <p>Pasteles para celebrar lo cotidiano.</p>
+        <a routerLink="/tienda" [queryParams]="{ categoria: 'Frutas' }" (click)="preseleccionarCategoria('Frutas')">Encuentra el tuyo <span>→</span></a>
+      </div>
+      <img src="/images/cake-strawberry.jpg" alt="Pastel de capas preparado con crema" />
+      <span class="promo-sparkle sparkle-one">✦</span>
+    </article>
+    <article class="promo-card promo-rose">
+      <div>
+        <span class="promo-kicker">Hecho para compartir</span>
+        <h2>Un antojo<br />con mucho amor.</h2>
+        <p>Elige tu favorito y arma tu carrito.</p>
+        <a routerLink="/tienda" (click)="limpiarFiltros()">Ver pasteles <span>→</span></a>
+      </div>
+      <img src="/images/cake-berry.jpg" alt="Tarta artesanal de frutos rojos" />
+      <span class="promo-sparkle sparkle-two">✦</span>
+    </article>
+  </section>
+  }
+
+  @if (pagina() === 'nosotros') {
+  <section class="content-section story-section" id="historia" aria-labelledby="story-title">
+    <div class="story-image-wrap">
+      <img src="/images/cake-dessert.jpg" alt="Postres de fresa hechos en nuestra cocina" />
+      <span class="story-image-seal">Hecho<br />con amor</span>
+    </div>
+    <div class="story-text">
+      <span class="section-kicker">Con cariño, desde nuestra cocina</span>
+      <h2 id="story-title">Horneamos dulces<br /><em>para compartir lo bueno.</em></h2>
+      <p>Creemos que una torta puede reunir a todos alrededor de la mesa. Por eso mezclamos ingredientes frescos, recetas cuidadas y un toque creativo en cada preparación.</p>
+      <a class="text-link" href="#compromiso">Lo que nos inspira <span>→</span></a>
+    </div>
+  </section>
+  }
+
+  @if (pagina() === 'nosotros') {
+  <section class="content-section values-section" id="compromiso" aria-labelledby="values-title">
+    <div class="section-heading centered-heading">
+      <span class="section-kicker">Lo que nos mueve</span>
+      <h2 id="values-title">Pequeños detalles, grandes momentos.</h2>
+      <p>El cariño se nota en cada paso, desde la primera mezcla hasta el último adorno.</p>
+    </div>
+    <div class="values-grid">
+      <article class="value-card">
+        <img src="/images/cake-berry.jpg" alt="Pastel artesanal con frutos rojos frescos" />
+        <div><span>01 · Nuestra misión</span><h3>Endulzar momentos que se quedan.</h3><p>Preparamos postres frescos para acompañarte en tus celebraciones y en esos días que merecen algo especial.</p></div>
+      </article>
+      <article class="value-card">
+        <img src="/images/cake-cream.jpg" alt="Cheesecake terminado con frutos oscuros" />
+        <div><span>02 · Nuestra visión</span><h3>Ser parte de tus mejores recuerdos.</h3><p>Queremos que cada visita descubra un sabor hecho con dedicación y una atención cercana, sencilla y amable.</p></div>
+      </article>
+      <article class="value-card">
+        <img src="/images/cake-strawberry.jpg" alt="Pastel de capas decorado con crema" />
+        <div><span>03 · Nuestro compromiso</span><h3>Calidad con un toque personal.</h3><p>Cuidamos cada ingrediente, escuchamos tus ideas y damos forma a postres que se sienten hechos para ti.</p></div>
+      </article>
+    </div>
+  </section>
+  }
+
+  @if (pagina() === 'historias') {
+  <section class="content-section inspiration-section" id="blog" aria-labelledby="inspiration-title">
+    <div class="products-heading">
+      <div class="section-heading">
+        <span class="section-kicker">Historias de nuestra cocina</span>
+        <h2 id="inspiration-title">Un mundo de antojos por descubrir.</h2>
+      </div>
+      <a class="text-link" routerLink="/tienda" (click)="limpiarFiltros()">Ver pasteles <span>→</span></a>
+    </div>
+    <div class="inspiration-grid">
+      <article class="inspiration-card">
+        <img src="/images/cake-berry.jpg" alt="Pastel de frutos rojos para compartir" />
+        <span class="article-category">Momentos para celebrar</span>
+        <h3>La sobremesa sabe mejor con un postre al centro.</h3>
+        <p>Una torta para compartir puede convertir una tarde cualquiera en un recuerdo favorito.</p>
+      </article>
+      <article class="inspiration-card">
+        <img src="/images/cake-strawberry.jpg" alt="Rebanada de pastel de crema y chocolate" />
+        <span class="article-category">Desde el horno</span>
+        <h3>El toque artesanal está en cada pequeño detalle.</h3>
+        <p>Elegimos ingredientes frescos y preparamos cada receta con calma y dedicación.</p>
+      </article>
+      <article class="inspiration-card">
+        <img src="/images/cake-cream.jpg" alt="Cheesecake artesanal con frutos oscuros" />
+        <span class="article-category">Hecho a tu gusto</span>
+        <h3>Cuéntanos tu idea y la hacemos parte del pastel.</h3>
+        <p>Un color, una dedicatoria o un sabor especial: nos encantará conversar contigo.</p>
+      </article>
+    </div>
+  </section>
+  }
+</main>
+
+<section class="content-section satisfaction-section" aria-labelledby="satisfaction-title">
+  <div class="section-heading centered-heading">
+    <span class="section-kicker">Tu opinión nos inspira</span>
+    <h2 id="satisfaction-title">¿Disfrutaste tu experiencia?</h2>
+    <p>Cuéntanos qué te pareció. Cada comentario nos ayuda a hornear momentos aún mejores.</p>
+  </div>
+  <div class="satisfaction-layout">
+    <form class="satisfaction-form" (ngSubmit)="guardarResena()">
+      <label>Tu nombre
+        <input [(ngModel)]="nombreResena" name="nombreResena" autocomplete="name" required maxlength="80" placeholder="¿Cómo te llamas?" />
+      </label>
+      <fieldset class="rating-field">
+        <legend>Tu satisfacción</legend>
+        <div class="rating-buttons" role="group" aria-label="Calificación de una a cinco estrellas">
+          @for (puntuacion of calificaciones; track puntuacion) {
+            <button type="button" [class.selected]="puntuacion <= calificacionResena()"
+                    [attr.aria-label]="puntuacion + ' de 5 estrellas'"
+                    [attr.aria-pressed]="calificacionResena() === puntuacion"
+                    (click)="elegirCalificacion(puntuacion)">★</button>
+          }
+          <strong>{{ calificacionResena() }} / 5</strong>
+        </div>
+      </fieldset>
+      <label>Tu reseña
+        <textarea [(ngModel)]="comentarioResena" name="comentarioResena" required maxlength="500" rows="4"
+                  placeholder="¿Qué fue lo que más te gustó?"></textarea>
+      </label>
+      @if (mensajeResena()) {
+        <p class="review-status" [class.success]="resenaCorrecta()" role="status">{{ mensajeResena() }}</p>
+      }
+      <button class="review-submit" type="submit">Enviar mi reseña <span aria-hidden="true">→</span></button>
+    </form>
+
+    <aside class="satisfaction-aside" aria-label="Tus reseñas recientes">
+      @if (resenas().length) {
+        <span class="section-kicker">Compartidas desde este navegador</span>
+        @for (resena of resenas().slice(0, 3); track resena.id) {
+          <article class="review-card">
+            <div class="review-stars" [attr.aria-label]="resena.calificacion + ' de 5 estrellas'">
+              @for (estrella of calificaciones; track estrella) {
+                <span [class.selected]="estrella <= resena.calificacion">★</span>
+              }
+            </div>
+            <p>“{{ resena.comentario }}”</p>
+            <div class="review-byline"><strong>{{ resena.nombre }}</strong><small>{{ resena.creadaEn | date:'mediumDate' }}</small></div>
+          </article>
+        }
+      } @else {
+        <div class="review-empty">
+          <span aria-hidden="true">♡</span>
+          <strong>Tu experiencia también cuenta</strong>
+          <p>Deja la primera reseña y ayúdanos a mejorar cada detalle.</p>
+        </div>
+      }
+      <small class="review-local-note">Las reseñas se guardan en este navegador y no se publican ni comparten con otros dispositivos.</small>
+    </aside>
+  </div>
+</section>
+
+<footer class="store-footer">
+  <div class="footer-main">
+    <div class="footer-about">
+      <a class="footer-brand" routerLink="/">Dulce <strong>Capricho</strong></a>
+      <p>Pastelería artesanal hecha en pequeños lotes, con ingredientes frescos y mucho cariño.</p>
+      <button type="button" (click)="abrirChat()">Cuéntanos tu idea <span>→</span></button>
+    </div>
+    <div class="footer-column">
+      <h2>Comprobantes</h2>
+      <p>Si necesitas comprobante, indícalo al coordinar la confirmación de tu pedido con nuestro equipo.</p>
+      <a routerLink="/tienda">Buscar un pastel <span>→</span></a>
+    </div>
+    <div class="footer-column">
+      <h2>Información</h2>
+      <a routerLink="/categorias">Categorías</a>
+      <a routerLink="/nosotros">Nuestra historia</a>
+      <a routerLink="/historias">Novedades dulces</a>
+    </div>
+    <div class="footer-column">
+      <h2>Pedidos y atención</h2>
+      <p>Los pedidos personalizados se confirman directamente con nuestro equipo.</p>
+      <button type="button" (click)="abrirChat()">Contactar a la pastelería</button>
+    </div>
+    <div class="footer-claim">
+      <span class="claim-icon" aria-hidden="true">♡</span>
+      <div><strong>¿Necesitas ayuda con tu pedido?</strong><small>Estamos para escucharte y encontrar una solución.</small></div>
+      <button type="button" (click)="abrirChat()">Escríbenos</button>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© Dulce Capricho · Pastelería artesanal</span>
+    <a routerLink="/">Volver al inicio ↑</a>
+  </div>
+</footer>
+
+@if (carritoAbierto()) {
+  <div class="drawer-scrim" (click)="cerrarCarrito()" aria-hidden="true"></div>
+  <aside class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+    <div class="drawer-header">
+      <div><span class="section-kicker">Un gusto para compartir</span><h2 id="cart-title">Tu carrito <small>({{ cantidadCarrito() }})</small></h2></div>
+      <button class="drawer-close" type="button" (click)="cerrarCarrito()" aria-label="Cerrar carrito">×</button>
+    </div>
+    @if (pedidoConfirmado()) {
+      <div class="cart-empty order-success">
+        <span aria-hidden="true">✓</span>
+        <h3>¡Gracias por tu pedido!</h3>
+        <p>{{ pedidoConfirmado() }}</p>
+        <button type="button" (click)="cerrarCarrito()">Seguir explorando</button>
+      </div>
+    } @else if (carrito().length > 0) {
+      <div class="cart-items">
+        @for (item of carrito(); track item.producto.nombre) {
+          <article class="cart-item">
+            <img [src]="img(item.producto)" [alt]="item.producto.nombre" (error)="usarImagenDeRespaldo($event)" />
+            <div class="cart-item-info">
+              <h3>{{ item.producto.nombre }}</h3>
+              <strong>{{ item.producto.precio | currency:'PEN':'symbol-narrow':'1.2-2' }}</strong>
+              <div class="quantity-control">
+                <button type="button" (click)="cambiarCantidad(item.producto, -1)" aria-label="Quitar una unidad">−</button>
+                <span>{{ item.cantidad }}</span>
+                <button type="button" (click)="cambiarCantidad(item.producto, 1)" aria-label="Añadir una unidad">+</button>
+              </div>
+            </div>
+            <button class="remove-item" type="button" (click)="quitarDelCarrito(item.producto)" aria-label="Quitar producto">×</button>
+          </article>
+        }
+      </div>
+      <div class="cart-summary">
+        <div class="cart-total"><span>Total estimado</span><strong>{{ totalCarrito() | currency:'PEN':'symbol-narrow':'1.2-2' }}</strong></div>
+        <p>El costo final se confirmará al coordinar tu pedido.</p>
+        <section class="yape-payment" aria-label="Información de pago por Yape">
+          <div class="yape-payment-heading">
+            <span class="yape-mark" aria-hidden="true">Y</span>
+            <div><strong>Pago coordinado por Yape</strong><small>Confirma los datos antes de transferir.</small></div>
+          </div>
+          @if (configuracionYape().numero || configuracionYape().qrDataUrl) {
+            <div class="yape-payment-details">
+              @if (configuracionYape().qrDataUrl) {
+                <a [href]="configuracionYape().qrDataUrl" target="_blank" rel="noopener" class="yape-qr-link" aria-label="Abrir el código QR de Yape en tamaño completo">
+                  <img [src]="configuracionYape().qrDataUrl" alt="Código QR de Yape de Dulce Capricho" />
+                  <span>Ampliar QR</span>
+                </a>
+              }
+              @if (configuracionYape().numero) {
+                <p>
+                  Yapea al número
+                  <strong>{{ configuracionYape().numero }}</strong>
+                  <button type="button" class="copy-yape-number" (click)="copiarNumeroYape()">
+                    {{ yapeNumeroCopiado() ? 'Copiado ✓' : 'Copiar número' }}
+                  </button>
+                </p>
+              }
+            </div>
+          } @else {
+            <p class="yape-pending">El número o QR se configurará desde el panel. Por ahora, coordina el pago por el chat antes de transferir.</p>
+          }
+          <small>Este sitio no procesa ni verifica pagos automáticamente.</small>
+        </section>
+        @if (mensajePedido()) {
+          <div class="demo-order-message" role="status">{{ mensajePedido() }}</div>
+        }
+        <form class="checkout-form" (ngSubmit)="confirmarPedido()">
+          <label>Tu nombre
+            <input [(ngModel)]="nombreCliente" name="nombreCliente" autocomplete="name" required />
+          </label>
+          <label>Correo de contacto
+            <input [(ngModel)]="correoCliente" name="correoCliente" type="email" autocomplete="email" required />
+          </label>
+          <label>Indicaciones para personalizar (opcional)
+            <textarea [(ngModel)]="personalizacionPedido" name="personalizacionPedido" maxlength="500"
+                      placeholder="Dedicatoria, sabor o detalle especial..."></textarea>
+          </label>
+          <label class="checkout-color-field">Color preferido
+            <input type="color" [(ngModel)]="colorPedido" name="colorPedido" />
+          </label>
+          <button class="checkout-button" type="submit" [disabled]="pedidoEnviando()">
+            {{ pedidoEnviando() ? 'Enviando pedido...' : 'Enviar pedido' }}
+          </button>
+        </form>
+        <small>La pastelería confirmará disponibilidad y detalles contigo. No se realiza ningún cobro aquí.</small>
+      </div>
+    } @else {
+      <div class="cart-empty">
+        <span aria-hidden="true">♡</span>
+        <h3>Tu carrito está esperando algo rico</h3>
+        <p>Agrega tus pasteles favoritos y aparecerán aquí.</p>
+        <button type="button" (click)="cerrarCarrito()">Seguir explorando</button>
+      </div>
+    }
+  </aside>
+}
+
+<button class="chat-launcher" type="button" (click)="abrirChat()" aria-label="Consultar un pastel personalizado">
+  <span aria-hidden="true">✦</span> ¿Un pastel a tu gusto?
+</button>
+
+@if (chatAbierto()) {
+  <section class="customer-chat" role="dialog" aria-modal="false" aria-labelledby="customer-chat-title">
+    <header class="customer-chat-header">
+      <div><small>ATENCIÓN PERSONALIZADA</small><h2 id="customer-chat-title">Cuéntanos tu idea</h2></div>
+      <button type="button" (click)="cerrarChat()" aria-label="Cerrar chat">×</button>
+    </header>
+    <p class="customer-chat-intro">¿Quieres un diseño especial? Elige el color que imaginas y conversemos.</p>
+    @if (chatError()) { <p class="chat-error" role="alert">{{ chatError() }}</p> }
+    @if (chatCargando()) { <p class="chat-loading">Cargando conversación...</p> }
+    <div class="customer-chat-messages" aria-live="polite">
+      @for (mensaje of chatMensajes(); track mensaje.id) {
+        <article class="customer-chat-message" [class.from-admin]="mensaje.remitente === 'ADMIN'">
+          <small>{{ mensaje.remitente === 'ADMIN' ? 'Dulce Capricho' : 'Tú' }}</small>
+          <p>{{ mensaje.texto }}</p>
+          @if (mensaje.colorPreferido) { <span><i [style.background]="mensaje.colorPreferido"></i> {{ mensaje.colorPreferido }}</span> }
+        </article>
+      }
+    </div>
+    <form class="customer-chat-form" (ngSubmit)="enviarMensajeChat()">
+      <div class="customer-chat-identity">
+        <label>Nombre
+          <input [(ngModel)]="chatNombre" name="chatNombre" autocomplete="name" required />
+        </label>
+        <label>Correo
+          <input [(ngModel)]="chatCorreo" name="chatCorreo" type="email" autocomplete="email" required (blur)="cargarMensajesCliente()" />
+        </label>
+      </div>
+      <label class="chat-color-field">Color preferido
+        <input type="color" [(ngModel)]="chatColor" name="chatColor" />
+      </label>
+      <label class="chat-message-field">Tu idea
+        <textarea [(ngModel)]="chatTexto" name="chatTexto" maxlength="1200" required placeholder="Cuéntanos el sabor, fecha o diseño que tienes en mente..."></textarea>
+      </label>
+      <button class="send-chat-button" type="submit" [disabled]="chatEnviando()">
+        {{ chatEnviando() ? 'Enviando...' : 'Enviar consulta' }}
+      </button>
+    </form>
+  </section>
+}
