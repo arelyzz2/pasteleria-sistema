@@ -6,6 +6,8 @@ public class UsuarioResponse {
     private String nombre;
     private String correo;
     private String rol;
+    private String fotoPerfil;
+    private String token;
 
     public UsuarioResponse() {}
 
@@ -27,4 +29,10 @@ public class UsuarioResponse {
 
     public String getRol() { return rol; }
     public void setRol(String rol) { this.rol = rol; }
+
+    public String getFotoPerfil() { return fotoPerfil; }
+    public void setFotoPerfil(String fotoPerfil) { this.fotoPerfil = fotoPerfil; }
+
+    public String getToken() { return token; }
+    public void setToken(String token) { this.token = token; }
 }

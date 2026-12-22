@@ -3,6 +3,8 @@ export interface Usuario {
   nombre: string;
   correo: string;
   rol: 'ADMIN' | 'CLIENTE';
+  token?: string;
+  fotoPerfil?: string | null;
 }
 
 export interface Producto {
@@ -19,7 +21,7 @@ export interface Pedido {
   clienteCorreo: string;
   detalle: string;
   total: number;
-  estado: 'RECIBIDO' | 'EN_PREPARACION' | 'LISTO' | 'ENTREGADO' | 'CANCELADO';
+  estado: 'RECIBIDO' | 'YAPE_POR_VERIFICAR' | 'EN_PREPARACION' | 'LISTO' | 'ENTREGADO' | 'CANCELADO';
   creadoEn: string;
 }
 
@@ -44,10 +46,10 @@ export interface PagoManual {
   codigoOperacion: string;
   fechaHora: string;
   detallePedido: string;
+  estado?: string;
 }
 
 export const CONFIGURACION_YAPE_STORAGE_KEY = 'dulce-yape-config';
-export const PAGOS_MANUALES_STORAGE_KEY = 'dulce-pagos-manuales';
 
 export interface MensajeChat {
   id: number;

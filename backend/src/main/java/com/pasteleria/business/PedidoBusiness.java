@@ -14,7 +14,8 @@ import java.util.Set;
 @Service
 public class PedidoBusiness {
 
-    private static final Set<String> ESTADOS = Set.of("RECIBIDO", "EN_PREPARACION", "LISTO", "ENTREGADO", "CANCELADO");
+    private static final Set<String> ESTADOS = Set.of(
+            "RECIBIDO", "YAPE_POR_VERIFICAR", "EN_PREPARACION", "LISTO", "ENTREGADO", "CANCELADO");
     private final PedidoRepository pedidoRepository;
 
     public PedidoBusiness(PedidoRepository pedidoRepository) {
@@ -23,6 +24,11 @@ public class PedidoBusiness {
 
     public List<PedidoResponse> listar() {
         return pedidoRepository.findAllByOrderByCreadoEnDesc().stream().map(this::toResponse).toList();
+    }
+
+    public List<PedidoResponse> listarPorCorreo(String correo) {
+        return pedidoRepository.findByClienteCorreoIgnoreCaseOrderByCreadoEnDesc(correo)
+                .stream().map(this::toResponse).toList();
     }
 
     public PedidoResponse crear(PedidoRequest request) {

@@ -1,6 +1,8 @@
 package com.pasteleria.controller;
 
 import com.pasteleria.business.PedidoBusiness;
+import com.pasteleria.business.SessionTokenService;
+import com.pasteleria.business.UsuarioBusiness;
 import com.pasteleria.dto.request.PedidoRequest;
 import com.pasteleria.dto.response.PedidoResponse;
 import jakarta.validation.Valid;
@@ -15,9 +17,14 @@ import java.util.Map;
 public class PedidoController {
 
     private final PedidoBusiness pedidoBusiness;
+    private final SessionTokenService sessionTokenService;
+    private final UsuarioBusiness usuarioBusiness;
 
-    public PedidoController(PedidoBusiness pedidoBusiness) {
+    public PedidoController(
+            PedidoBusiness pedidoBusiness, SessionTokenService sessionTokenService, UsuarioBusiness usuarioBusiness) {
         this.pedidoBusiness = pedidoBusiness;
+        this.sessionTokenService = sessionTokenService;
+        this.usuarioBusiness = usuarioBusiness;
     }
 
     @GetMapping
@@ -25,8 +32,23 @@ public class PedidoController {
         return pedidoBusiness.listar();
     }
 
+    @GetMapping("/mis-pedidos")
+    public List<PedidoResponse> listarPropios(
+            @RequestHeader(value = "Authorization", required = false) String authorization) {
+        Long usuarioId = sessionTokenService.validar(authorization);
+        return pedidoBusiness.listarPorCorreo(usuarioBusiness.usuarioAutenticado(usuarioId).getCorreo());
+    }
+
     @PostMapping
-    public ResponseEntity<PedidoResponse> crear(@Valid @RequestBody PedidoRequest request) {
+    public ResponseEntity<PedidoResponse> crear(
+            @RequestHeader(value = "Authorization", required = false) String authorization,
+            @Valid @RequestBody PedidoRequest request) {
+        if (authorization != null) {
+            Long usuarioId = sessionTokenService.validar(authorization);
+            var usuario = usuarioBusiness.usuarioAutenticado(usuarioId);
+            request.setClienteNombre(usuario.getNombre());
+            request.setClienteCorreo(usuario.getCorreo());
+        }
         return ResponseEntity.ok(pedidoBusiness.crear(request));
     }
 

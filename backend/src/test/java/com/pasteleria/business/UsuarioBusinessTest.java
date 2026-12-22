@@ -22,6 +22,9 @@ class UsuarioBusinessTest {
     @Mock
     private UsuarioRepository usuarioRepository;
 
+    @Mock
+    private SessionTokenService sessionTokenService;
+
     @InjectMocks
     private UsuarioBusiness usuarioBusiness;
 
@@ -39,8 +42,29 @@ class UsuarioBusinessTest {
         req.setPassword("123456");
 
         when(usuarioRepository.findByCorreo("admin@correo.com")).thenReturn(Optional.of(u));
+        when(sessionTokenService.emitir(1L)).thenReturn("signed-token");
         UsuarioResponse res = usuarioBusiness.login(req);
         assertEquals("Admin", res.getNombre());
+        assertEquals("signed-token", res.getToken());
+    }
+
+    @Test
+    void actualizarPerfilNoModificaCorreoRolNiPassword() {
+        Usuario usuario = new Usuario("Cliente", "cliente@correo.com", "secreto", "CLIENTE");
+        usuario.setId(2L);
+        when(usuarioRepository.findById(2L)).thenReturn(Optional.of(usuario));
+        when(usuarioRepository.save(usuario)).thenReturn(usuario);
+        PerfilUpdateRequest request = new PerfilUpdateRequest();
+        request.setNombre("Nuevo nombre");
+        request.setFotoPerfil("data:image/jpeg;base64,/9j/");
+
+        UsuarioResponse actualizada = usuarioBusiness.actualizarPerfil(2L, request);
+
+        assertEquals("Nuevo nombre", actualizada.getNombre());
+        assertEquals("data:image/jpeg;base64,/9j/", actualizada.getFotoPerfil());
+        assertEquals("cliente@correo.com", usuario.getCorreo());
+        assertEquals("CLIENTE", usuario.getRol());
+        assertEquals("secreto", usuario.getPassword());
     }
 
     @Test

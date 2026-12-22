@@ -1,0 +1,39 @@
+:host { display: block; min-height: 100vh; color: var(--texto); background: #fffdfa; }
+.orders-page { min-height: 100vh; background: linear-gradient(145deg, #fffdfa, #f8f0f6); }
+.account-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem clamp(1rem, 5vw, 4rem); border-bottom: 1px solid #eee5e6; background: rgba(255,255,255,.9); }
+.brand { color: var(--chocolate); font: 500 1.3rem Georgia, serif; }
+.brand small { display: block; color: #857780; font: .68rem 'Segoe UI', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.account-header nav { display: flex; align-items: center; gap: 1rem; font-size: .9rem; }
+.account-header nav a:hover { color: #a65f7d; }
+.account-header nav button, .refresh-button { border: 1px solid #ead9df; border-radius: 2rem; padding: .55rem .9rem; background: #fff; color: #7a4055; cursor: pointer; font-weight: 650; }
+.orders-content { width: min(100% - 2rem, 58rem); margin: 3rem auto; }
+.orders-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.5rem; }
+.eyebrow { color: #a65f7d; font-size: .72rem; font-weight: 750; letter-spacing: .13em; }
+.orders-heading h1 { margin: .2rem 0; color: var(--chocolate); font: 500 2rem Georgia, serif; }
+.orders-heading p, .order-date { color: #827780; }
+.orders-list { display: grid; gap: 1rem; }
+.order-card { padding: clamp(1.1rem, 3vw, 1.6rem); border: 1px solid #f0e4eb; border-radius: 1rem; background: #fff; box-shadow: 0 12px 35px rgba(93,64,55,.06); }
+.order-title { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+.order-title h2 { margin-top: .2rem; color: var(--chocolate); font-size: 1.05rem; }
+.status-pill { padding: .35rem .7rem; border-radius: 2rem; background: #f5edf4; color: #76517d; font-size: .78rem; font-weight: 700; }
+.status-yape_por_verificar { background: #fff2dc; color: #946622; }
+.status-en_preparacion { background: #eaf1ff; color: #456a9e; }
+.status-listo { background: #e9f5e9; color: #397344; }
+.status-entregado { background: #e6f3ef; color: #34705e; }
+.status-cancelado { background: #fff0f0; color: #9d3e48; }
+.order-date { margin-top: .2rem; font-size: .85rem; }
+.product-list { display: grid; gap: .35rem; margin: 1rem 0; padding-top: .85rem; border-top: 1px solid #f1eaed; }
+.product-list > strong { margin-bottom: .15rem; color: #624d5b; font-size: .87rem; }
+.product-list p { display: flex; justify-content: space-between; gap: 1rem; }
+.product-list p span { color: #827780; white-space: nowrap; }
+.personalization { margin-top: .55rem; color: #6e6069; font-size: .9rem; }
+.color-note { display: flex; align-items: center; gap: .4rem; }
+.color-note i { width: .8rem; height: .8rem; border: 1px solid #ddd; border-radius: 50%; }
+.order-total { display: flex; justify-content: space-between; margin-top: 1rem; padding-top: .9rem; border-top: 1px solid #f1eaed; color: #624d5b; }
+.order-total strong { color: #a65f7d; }
+.empty-state { padding: 3rem 1rem; border: 1px dashed #e4d4de; border-radius: 1rem; background: rgba(255,255,255,.75); color: #827780; text-align: center; }
+.empty-state > span { color: #b47593; font-size: 2rem; }
+.empty-state h2 { margin: .4rem 0; color: var(--chocolate); font: 500 1.3rem Georgia, serif; }
+.empty-state a { display: inline-block; margin-top: .8rem; color: #a65f7d; font-weight: 700; }
+.error-state { color: #9d3e48; }
+@media (max-width: 600px) { .account-header { align-items: flex-start; flex-direction: column; } .account-header nav { flex-wrap: wrap; gap: .7rem; } .orders-content { margin-top: 1.5rem; } .orders-heading { align-items: flex-start; } }

@@ -20,6 +20,9 @@ public class Usuario {
     /** ADMIN | CLIENTE */
     private String rol;
 
+    @Lob
+    private String fotoPerfil;
+
     public Usuario() {}
 
     public Usuario(String nombre, String correo, String password, String rol) {
@@ -43,4 +46,7 @@ public class Usuario {
 
     public String getRol() { return rol; }
     public void setRol(String rol) { this.rol = rol; }
+
+    public String getFotoPerfil() { return fotoPerfil; }
+    public void setFotoPerfil(String fotoPerfil) { this.fotoPerfil = fotoPerfil; }
 }

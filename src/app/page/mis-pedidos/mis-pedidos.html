@@ -1,0 +1,48 @@
+<main class="orders-page">
+  <header class="account-header">
+    <a class="brand" routerLink="/">Dulce Capricho <small>Pastelería artesanal</small></a>
+    <nav aria-label="Cuenta">
+      <a routerLink="/mis-pedidos" aria-current="page">Mis pedidos</a>
+      <a routerLink="/perfil">Mi perfil</a>
+      <button type="button" (click)="auth.logout()">Cerrar sesión</button>
+    </nav>
+  </header>
+  <section class="orders-content">
+    <div class="orders-heading">
+      <div><span class="eyebrow">TU HISTORIAL</span><h1>Mis pedidos</h1><p>Hola, {{ auth.usuario()?.nombre }}. Aquí puedes seguir tus pedidos.</p></div>
+      <button type="button" class="refresh-button" (click)="cargar()">Actualizar</button>
+    </div>
+    @if (cargando()) {
+      <p class="empty-state">Cargando tus pedidos...</p>
+    } @else if (error()) {
+      <div class="empty-state error-state" role="alert">{{ error() }}</div>
+    } @else if (!pedidos().length) {
+      <div class="empty-state"><span aria-hidden="true">♡</span><h2>Aún no tienes pedidos</h2><p>Cuando hagas tu primer pedido, aparecerá aquí.</p><a routerLink="/tienda">Explorar pasteles</a></div>
+    } @else {
+      <div class="orders-list">
+        @for (pedido of pedidos(); track pedido.id) {
+          <article class="order-card">
+            <div class="order-title">
+              <div><span class="eyebrow">PEDIDO #{{ pedido.id }}</span><h2>{{ pedido.creadoEn | date:'mediumDate' }}</h2></div>
+              <span class="status-pill" [class]="'status-pill status-' + pedido.estado.toLowerCase()">{{ estadoLabel(pedido.estado) }}</span>
+            </div>
+            <p class="order-date">{{ pedido.creadoEn | date:'shortTime' }}</p>
+            <div class="product-list">
+              <strong>Productos</strong>
+              @for (producto of detalle(pedido.detalle).productos; track $index) {
+                <p>{{ producto.nombre }} <span>× {{ producto.cantidad }}</span></p>
+              }
+            </div>
+            @if (detalle(pedido.detalle).indicaciones) {
+              <p class="personalization"><strong>Indicaciones:</strong> {{ detalle(pedido.detalle).indicaciones }}</p>
+            }
+            @if (detalle(pedido.detalle).color) {
+              <p class="personalization color-note"><i [style.backgroundColor]="detalle(pedido.detalle).color"></i> Color preferido: {{ detalle(pedido.detalle).color }}</p>
+            }
+            <div class="order-total"><span>Total</span><strong>{{ pedido.total | currency:'PEN':'symbol-narrow':'1.2-2' }}</strong></div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</main>

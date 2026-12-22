@@ -47,6 +47,18 @@ class PedidoBusinessTest {
     }
 
     @Test
+    void listarPedidosFiltradosPorCorreo() {
+        when(pedidoRepository.findByClienteCorreoIgnoreCaseOrderByCreadoEnDesc("luis@correo.com"))
+                .thenReturn(List.of(crearPedidoMock()));
+
+        List<PedidoResponse> pedidos = pedidoBusiness.listarPorCorreo("luis@correo.com");
+
+        assertEquals(1, pedidos.size());
+        assertEquals("luis@correo.com", pedidos.get(0).getClienteCorreo());
+        verify(pedidoRepository).findByClienteCorreoIgnoreCaseOrderByCreadoEnDesc("luis@correo.com");
+    }
+
+    @Test
     void crearPedidoValido() {
         PedidoRequest req = new PedidoRequest();
         req.setClienteNombre("Luis");

@@ -1,0 +1,53 @@
+<main class="account-page">
+  <header class="account-header">
+    <a class="brand" routerLink="/">Dulce Capricho <small>Pastelería artesanal</small></a>
+    <nav aria-label="Cuenta">
+      <a routerLink="/mis-pedidos">Mis pedidos</a>
+      <a routerLink="/perfil" aria-current="page">Mi perfil</a>
+      <button type="button" (click)="auth.logout()">Cerrar sesión</button>
+    </nav>
+  </header>
+
+  <section class="profile-card" aria-labelledby="profile-title">
+    <div class="profile-heading">
+      <span class="eyebrow">TU CUENTA</span>
+      <h1 id="profile-title">Mi perfil</h1>
+      <p>Administra tus datos personales y tu foto de perfil.</p>
+    </div>
+    @if (cargando()) {
+      <p class="status-message">Cargando perfil...</p>
+    } @else {
+      <form (ngSubmit)="guardar()">
+        <label class="photo-picker">
+          <span class="profile-photo">
+            @if (fotoPerfil) {
+              <img [src]="fotoPerfil" alt="Vista previa de tu foto de perfil" />
+            } @else {
+              <span>{{ nombre.charAt(0) || 'D' }}</span>
+            }
+          </span>
+          <span><strong>Cambiar foto</strong><small>JPG, PNG o WebP · hasta 5 MB</small></span>
+          <input type="file" accept="image/jpeg,image/png,image/webp" (change)="seleccionarFoto($event)" />
+        </label>
+        <label>Nombre
+          <input [(ngModel)]="nombre" name="nombre" autocomplete="name" minlength="2" maxlength="80" required />
+        </label>
+        <label>Correo electrónico
+          <input [value]="auth.usuario()?.correo || ''" type="email" readonly />
+        </label>
+        <label>Rol
+          <input [value]="auth.usuario()?.rol || ''" readonly />
+        </label>
+        @if (aviso()) {
+          <p class="feedback" [class.success]="correcto()" role="status">{{ aviso() }}</p>
+        }
+        <div class="form-actions">
+          <button class="save-button" type="submit" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
+          </button>
+          <button class="logout-button" type="button" (click)="auth.logout()">Cerrar sesión</button>
+        </div>
+      </form>
+    }
+  </section>
+</main>

@@ -9,13 +9,17 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Base64;
+
 @Service
 public class UsuarioBusiness {
 
     private final UsuarioRepository usuarioRepository;
+    private final SessionTokenService sessionTokenService;
 
-    public UsuarioBusiness(UsuarioRepository usuarioRepository) {
+    public UsuarioBusiness(UsuarioRepository usuarioRepository, SessionTokenService sessionTokenService) {
         this.usuarioRepository = usuarioRepository;
+        this.sessionTokenService = sessionTokenService;
     }
 
     public UsuarioResponse login(LoginRequest request) {
@@ -32,12 +36,66 @@ public class UsuarioBusiness {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Correo o contraseña incorrectos");
         }
 
-        return new UsuarioResponse(
+        UsuarioResponse response = new UsuarioResponse(
                 usuario.getId(),
                 usuario.getNombre(),
                 usuario.getCorreo(),
                 usuario.getRol()
         );
+        response.setFotoPerfil(usuario.getFotoPerfil());
+        response.setToken(sessionTokenService.emitir(usuario.getId()));
+        return response;
+    }
+
+    public UsuarioResponse perfil(Long usuarioId) {
+        return respuesta(usuarioPorId(usuarioId));
+    }
+
+    public UsuarioResponse actualizarPerfil(Long usuarioId, PerfilUpdateRequest request) {
+        Usuario usuario = usuarioPorId(usuarioId);
+        String nombre = request.getNombre() == null ? "" : request.getNombre().trim();
+        if (nombre.length() < 2 || nombre.length() > 80) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El nombre debe tener entre 2 y 80 caracteres");
+        }
+
+        String foto = request.getFotoPerfil();
+        if (foto != null && !foto.isBlank()) {
+            if (!foto.matches("^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$")) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La foto debe ser una imagen válida");
+            }
+            try {
+                byte[] bytes = Base64.getDecoder().decode(foto.substring(foto.indexOf(',') + 1));
+                if (bytes.length > 450_000) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La foto comprimida no debe superar 450 KB");
+                }
+                if (bytes.length < 3 || (bytes[0] & 0xff) != 0xff
+                        || (bytes[1] & 0xff) != 0xd8 || (bytes[2] & 0xff) != 0xff) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La foto debe ser una imagen JPEG válida");
+                }
+            } catch (IllegalArgumentException exception) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La foto debe ser una imagen válida");
+            }
+            usuario.setFotoPerfil(foto);
+        }
+
+        usuario.setNombre(nombre);
+        return respuesta(usuarioRepository.save(usuario));
+    }
+
+    public Usuario usuarioAutenticado(Long usuarioId) {
+        return usuarioPorId(usuarioId);
+    }
+
+    private Usuario usuarioPorId(Long usuarioId) {
+        return usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "La sesión no es válida"));
+    }
+
+    private UsuarioResponse respuesta(Usuario usuario) {
+        UsuarioResponse response = new UsuarioResponse(
+                usuario.getId(), usuario.getNombre(), usuario.getCorreo(), usuario.getRol());
+        response.setFotoPerfil(usuario.getFotoPerfil());
+        return response;
     }
 
     public UsuarioResponse registrar(RegistroRequest request) {

@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../environments/environment';
-import { LoginRequest, MensajeChat, MensajeChatRequest, Pedido, PedidoRequest, Producto, Usuario } from './models';
+import { LoginRequest, MensajeChat, MensajeChatRequest, PagoManual, Pedido, PedidoRequest, Producto, Usuario } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -30,6 +30,26 @@ export class ApiService {
 
   pedidos() {
     return this.http.get<Pedido[]>(`${this.base}/pedidos`);
+  }
+
+  misPedidos() {
+    return this.http.get<Pedido[]>(`${this.base}/pedidos/mis-pedidos`);
+  }
+
+  perfil() {
+    return this.http.get<Usuario>(`${this.base}/usuarios/perfil`);
+  }
+
+  actualizarPerfil(datos: { nombre: string; fotoPerfil: string | null }) {
+    return this.http.put<Usuario>(`${this.base}/usuarios/perfil`, datos);
+  }
+
+  pagosYape() {
+    return this.http.get<PagoManual[]>(`${this.base}/pagos-yape`);
+  }
+
+  registrarPagoYape(pago: Omit<PagoManual, 'id' | 'detallePedido' | 'estado'>) {
+    return this.http.post<PagoManual>(`${this.base}/pagos-yape`, pago);
   }
 
   crearPedido(pedido: PedidoRequest) {

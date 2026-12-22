@@ -6,7 +6,7 @@ import { AuthService } from '../api/auth.service';
 export const authGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  if (auth.estaLogueado()) return true;
+  if (auth.estaAutenticado()) return true;
   return router.createUrlTree(['/login']);
 };
 
@@ -14,7 +14,7 @@ export const authGuard: CanActivateFn = () => {
 export const adminGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  if (auth.estaLogueado() && auth.esAdmin()) return true;
+  if (auth.estaAutenticado() && auth.esAdmin()) return true;
   if (auth.estaLogueado()) return router.createUrlTree(['/cliente']);
   return router.createUrlTree(['/login']);
 };

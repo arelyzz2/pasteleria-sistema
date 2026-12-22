@@ -162,6 +162,7 @@ export class ClienteComponent implements OnInit, OnDestroy {
   favoritos = signal<string[]>([]);
   carrito = signal<ArticuloCarrito[]>([]);
   carritoAbierto = signal(false);
+  menuUsuarioAbierto = signal(false);
   mensajePedido = signal('');
   pedidoConfirmado = signal('');
   pedidoEnviando = signal(false);
@@ -219,6 +220,10 @@ export class ClienteComponent implements OnInit, OnDestroy {
       window.clearTimeout(this.temporizadorToast);
     }
     this.temporizadorToast = window.setTimeout(() => this.toastVisible.set(false), 3500);
+  }
+
+  toggleMenuUsuario() {
+    this.menuUsuarioAbierto.update((abierto) => !abierto);
   }
 
   private validarCorreo(correo: string): boolean {

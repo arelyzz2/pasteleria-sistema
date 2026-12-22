@@ -131,6 +131,7 @@
                     <div><span class="eyebrow">PEDIDO #{{ pedido.id }}</span><h3>{{ pedido.clienteNombre }}</h3></div>
                     <select [value]="pedido.estado" (change)="cambiarEstado(pedido, $event)" [attr.aria-label]="'Estado del pedido ' + pedido.id">
                       <option value="RECIBIDO">Recibido</option>
+                      <option value="YAPE_POR_VERIFICAR">Yape por verificar</option>
                       <option value="EN_PREPARACION">En preparación</option>
                       <option value="LISTO">Listo para entregar</option>
                       <option value="ENTREGADO">Entregado</option>
@@ -165,7 +166,7 @@
         </div>
         <div class="payment-disclaimer" role="note">
           <span aria-hidden="true">!</span>
-          <p>Registro local para control visual. No se conecta a Yape, no verifica transferencias y no emite boletas válidas.</p>
+          <p>El registro se guarda en el servidor y queda pendiente de validación manual. No se conecta a Yape ni verifica transferencias.</p>
         </div>
         <form class="payment-form" (ngSubmit)="registrarPagoManual()">
           <label class="field-wide">Pedido relacionado
@@ -195,7 +196,7 @@
         </form>
 
         <div class="payment-records-heading">
-          <div><span class="eyebrow">HISTORIAL DEL NAVEGADOR</span><h3>Registros de pago</h3></div>
+          <div><span class="eyebrow">HISTORIAL DEL SERVIDOR</span><h3>Registros de pago</h3></div>
         </div>
         @if (!pagosRecibidos().length) {
           <div class="empty-state"><span>◇</span><strong>Aún no hay pagos anotados</strong><p>Elige un pedido y registra manualmente los datos que recibiste.</p></div>
@@ -213,8 +214,8 @@
                   <p><small>Código de operación</small><strong>{{ pago.codigoOperacion }}</strong></p>
                   <p><small>Fecha y hora indicada</small><strong>{{ pago.fechaHora | date:'medium' }}</strong></p>
                 </div>
-                <div class="payment-order-summary"><small>Detalle asociado</small><p>{{ pago.detallePedido }}</p></div>
-                <span class="receipt-preview-label">Vista referencial para preparar una boleta · No es un comprobante tributario</span>
+                <div class="payment-order-summary"><small>Detalle asociado</small><p>{{ mensajePedido(pago.detallePedido) }}</p></div>
+                <span class="receipt-preview-label">Validación manual pendiente · No es un comprobante tributario</span>
               </article>
             }
           </div>

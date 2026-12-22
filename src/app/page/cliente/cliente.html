@@ -41,9 +41,25 @@
     </button>
     @if (auth.usuario()) {
       <div class="store-account">
-        <span class="account-avatar">{{ auth.usuario()?.nombre?.charAt(0) || 'D' }}</span>
+        <button class="account-avatar account-menu-trigger" type="button"
+                (click)="toggleMenuUsuario()"
+                [attr.aria-expanded]="menuUsuarioAbierto()"
+                aria-haspopup="menu"
+                aria-label="Abrir menú de usuario">
+          @if (auth.usuario()?.fotoPerfil) {
+            <img [src]="auth.usuario()?.fotoPerfil" alt="" />
+          } @else {
+            {{ auth.usuario()?.nombre?.charAt(0) || 'D' }}
+          }
+        </button>
         <span class="account-name">{{ auth.usuario()?.nombre }}</span>
-        <button type="button" class="logout-button" (click)="auth.logout()">Salir</button>
+        @if (menuUsuarioAbierto()) {
+          <div class="account-menu" role="menu">
+            <a routerLink="/perfil" (click)="menuUsuarioAbierto.set(false)">Mi perfil</a>
+            <a routerLink="/mis-pedidos" (click)="menuUsuarioAbierto.set(false)">Mis pedidos</a>
+            <button type="button" (click)="auth.logout()">Cerrar sesión</button>
+          </div>
+        }
       </div>
     } @else {
       <div class="store-account guest-account">

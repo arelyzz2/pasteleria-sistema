@@ -24,6 +24,16 @@ export const routes: Routes = [
     loadComponent: loadCliente
   },
   {
+    path: 'mis-pedidos',
+    canActivate: [authGuard],
+    loadComponent: () => import('./page/mis-pedidos/mis-pedidos').then(m => m.MisPedidosComponent)
+  },
+  {
+    path: 'perfil',
+    canActivate: [authGuard],
+    loadComponent: () => import('./page/perfil/perfil').then(m => m.PerfilComponent)
+  },
+  {
     path: 'admin',
     canActivate: [adminGuard],
     loadComponent: () => import('./page/admin/admin').then(m => m.AdminComponent)

@@ -7,7 +7,6 @@ import {
   CONFIGURACION_YAPE_STORAGE_KEY,
   ConfiguracionYape,
   MensajeChat,
-  PAGOS_MANUALES_STORAGE_KEY,
   PagoManual,
   Pedido,
   Producto
@@ -165,15 +164,10 @@ export class AdminComponent implements OnInit {
   }
 
   cargarPagosManuales() {
-    const guardados = localStorage.getItem(PAGOS_MANUALES_STORAGE_KEY);
-    if (!guardados) return;
-    try {
-      const pagos = JSON.parse(guardados) as PagoManual[];
-      if (!Array.isArray(pagos)) throw new Error('Formato de pagos no válido');
-      this.pagosRecibidos.set(pagos);
-    } catch {
-      this.mostrarAviso('No se pudo leer el historial local de pagos. No registres nuevos pagos hasta revisar el almacenamiento.', false);
-    }
+    this.api.pagosYape().subscribe({
+      next: (pagos) => this.pagosRecibidos.set(pagos),
+      error: () => this.mostrarAviso('No se pudo cargar el historial de pagos del servidor.', false)
+    });
   }
 
   cargarProductos() {
@@ -405,32 +399,29 @@ export class AdminComponent implements OnInit {
       return;
     }
 
-    const pago: PagoManual = {
-      id: this.pagosRecibidos().reduce((mayor, actual) => Math.max(mayor, actual.id), 0) + 1,
+    this.api.registrarPagoYape({
       pedidoId: pedido.id,
       clienteNombre,
       clienteCorreo,
       monto,
       codigoOperacion,
-      fechaHora: this.pagoFechaHora,
-      detallePedido: this.mensajePedido(pedido.detalle)
-    };
-    const pagos = [pago, ...this.pagosRecibidos()];
-    try {
-      localStorage.setItem(PAGOS_MANUALES_STORAGE_KEY, JSON.stringify(pagos));
-    } catch {
-      this.mostrarAviso('No se pudo guardar el registro de pago en este navegador.', false);
-      return;
-    }
-
-    this.pagosRecibidos.set(pagos);
-    this.pagoPedidoId = '';
-    this.pagoClienteNombre = '';
-    this.pagoClienteCorreo = '';
-    this.pagoMonto = null;
-    this.pagoCodigoOperacion = '';
-    this.pagoFechaHora = this.fechaHoraLocalActual();
-    this.mostrarAviso('Pago anotado localmente como pendiente de verificación manual.', true);
+      fechaHora: this.pagoFechaHora
+    }).subscribe({
+      next: (pago) => {
+        this.pagosRecibidos.update((pagos) => [pago, ...pagos]);
+        this.pedidos.update((pedidos) => pedidos.map((actual) => actual.id === pedido.id
+          ? { ...actual, estado: 'YAPE_POR_VERIFICAR' }
+          : actual));
+        this.pagoPedidoId = '';
+        this.pagoClienteNombre = '';
+        this.pagoClienteCorreo = '';
+        this.pagoMonto = null;
+        this.pagoCodigoOperacion = '';
+        this.pagoFechaHora = this.fechaHoraLocalActual();
+        this.mostrarAviso('Pago registrado en el servidor y pendiente de verificación manual.', true);
+      },
+      error: () => this.mostrarAviso('No se pudo registrar el pago. Comprueba el pedido y vuelve a intentarlo.', false)
+    });
   }
 
   abrirConversacion(correo: string) {
@@ -529,7 +520,7 @@ export class AdminComponent implements OnInit {
   }
 
   private esEstadoPedido(estado: string): estado is Pedido['estado'] {
-    return ['RECIBIDO', 'EN_PREPARACION', 'LISTO', 'ENTREGADO', 'CANCELADO'].includes(estado);
+    return ['RECIBIDO', 'YAPE_POR_VERIFICAR', 'EN_PREPARACION', 'LISTO', 'ENTREGADO', 'CANCELADO'].includes(estado);
   }
 
   private mostrarAviso(mensaje: string, correcto: boolean) {

@@ -10,6 +10,7 @@ export class AuthService {
 
   usuario = this._usuario.asReadonly();
   estaLogueado = computed(() => !!this._usuario());
+  estaAutenticado = computed(() => !!this._usuario()?.token);
   esAdmin = computed(() => this._usuario()?.rol === 'ADMIN');
 
   constructor(private router: Router) {}
