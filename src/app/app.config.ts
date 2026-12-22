@@ -9,6 +9,6 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     provideHttpClient(),
-    provideApi('http://localhost:8081')
+    provideApi('https://pasteleria-sistema-1.onrender.com')
   ]
 };
