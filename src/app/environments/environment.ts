@@ -1,4 +1,4 @@
 export const environment = {
-  production: false,
-  apiUrl: 'http://localhost:8081/api'
+  production: true,
+  apiUrl: 'https://TU-BACKEND-EN-RENDER.onrender.com/api'
 };
