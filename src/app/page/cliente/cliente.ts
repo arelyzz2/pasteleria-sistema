@@ -187,6 +187,43 @@ export class ClienteComponent implements OnInit, OnDestroy {
   resenas = signal<ResenaSatisfaccion[]>([]);
   mensajeResena = signal('');
   resenaCorrecta = signal(false);
+  confirmacionAbierta = signal(false);
+  confirmacionMensaje = signal('');
+  toastVisible = signal(false);
+  toastMensaje = signal('');
+  private accionConfirmada: (() => void) | null = null;
+  private temporizadorToast: number | null = null;
+
+  abrirConfirmacion(mensaje: string, accion: () => void) {
+    this.confirmacionMensaje.set(mensaje);
+    this.accionConfirmada = accion;
+    this.confirmacionAbierta.set(true);
+  }
+
+  cancelarConfirmacion() {
+    this.confirmacionAbierta.set(false);
+    this.accionConfirmada = null;
+  }
+
+  aceptarConfirmacion() {
+    const accion = this.accionConfirmada;
+    this.confirmacionAbierta.set(false);
+    this.accionConfirmada = null;
+    accion?.();
+  }
+
+  mostrarToast(mensaje: string) {
+    this.toastMensaje.set(mensaje);
+    this.toastVisible.set(true);
+    if (this.temporizadorToast !== null) {
+      window.clearTimeout(this.temporizadorToast);
+    }
+    this.temporizadorToast = window.setTimeout(() => this.toastVisible.set(false), 3500);
+  }
+
+  private validarCorreo(correo: string): boolean {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/u.test(correo);
+  }
 
   ngOnInit() {
     const ruta = this.route.snapshot.routeConfig?.path || '';
@@ -404,6 +441,15 @@ export class ClienteComponent implements OnInit, OnDestroy {
     this.guardarCarrito();
   }
 
+  vaciarCarrito() {
+    if (!this.carrito().length) return;
+    if (!window.confirm('¿Eliminar todos los productos de tu pedido?')) return;
+    this.carrito.set([]);
+    this.pedidoConfirmado.set('');
+    this.mensajePedido.set('');
+    this.guardarCarrito();
+  }
+
   abrirCarrito() {
     this.mensajePedido.set('');
     this.carritoAbierto.set(true);
@@ -413,13 +459,27 @@ export class ClienteComponent implements OnInit, OnDestroy {
     this.carritoAbierto.set(false);
   }
 
-  confirmarPedido() {
+  solicitarConfirmacionPedido() {
     const clienteNombre = this.nombreCliente.trim();
     const clienteCorreo = this.correoCliente.trim();
     if (!clienteNombre || !clienteCorreo || !this.carrito().length) {
       this.mensajePedido.set('Completa tu nombre y correo para enviar el pedido.');
       return;
     }
+    if (!this.validarCorreo(clienteCorreo)) {
+      this.mensajePedido.set('Ingresa un correo electrónico válido.');
+      return;
+    }
+    if (clienteNombre.length < 2) {
+      this.mensajePedido.set('El nombre debe tener al menos 2 caracteres.');
+      return;
+    }
+    this.abrirConfirmacion('¿Estás seguro de enviar este pedido?', () => this.confirmarPedido());
+  }
+
+  confirmarPedido() {
+    const clienteNombre = this.nombreCliente.trim();
+    const clienteCorreo = this.correoCliente.trim();
 
     this.mensajePedido.set('');
     this.pedidoEnviando.set(true);
@@ -447,6 +507,7 @@ export class ClienteComponent implements OnInit, OnDestroy {
         this.personalizacionPedido = '';
         this.colorPedido = '#b37b9b';
         this.mensajePedido.set('');
+            this.mostrarToast('Pedido enviado correctamente.');
       },
       error: () => {
         this.pedidoEnviando.set(false);
@@ -492,6 +553,25 @@ export class ClienteComponent implements OnInit, OnDestroy {
       this.chatError.set('Completa tu nombre, correo y mensaje.');
       return;
     }
+    if (clienteNombre.length < 2) {
+      this.chatError.set('El nombre debe tener al menos 2 caracteres.');
+      return;
+    }
+    if (!this.validarCorreo(clienteCorreo)) {
+      this.chatError.set('Ingresa un correo electrónico válido.');
+      return;
+    }
+    if (texto.length < 10) {
+      this.chatError.set('Describe tu idea con al menos 10 caracteres.');
+      return;
+    }
+    this.abrirConfirmacion('¿Estás seguro de enviar esta consulta?', () => this.confirmarMensajeChat());
+  }
+
+  private confirmarMensajeChat() {
+    const clienteNombre = this.chatNombre.trim();
+    const clienteCorreo = this.chatCorreo.trim();
+    const texto = this.chatTexto.trim();
     this.chatEnviando.set(true);
     this.chatError.set('');
     this.api.enviarMensajeChat({
@@ -505,6 +585,7 @@ export class ClienteComponent implements OnInit, OnDestroy {
         this.chatMensajes.update((lista) => [...lista, mensaje]);
         this.chatTexto = '';
         this.chatEnviando.set(false);
+        this.mostrarToast('Consulta enviada correctamente.');
       },
       error: () => {
         this.chatError.set('No se pudo enviar el mensaje. Inténtalo nuevamente.');
@@ -536,6 +617,23 @@ export class ClienteComponent implements OnInit, OnDestroy {
       this.resenaCorrecta.set(false);
       return;
     }
+    if (nombre.length < 2) {
+      this.mensajeResena.set('El nombre debe tener al menos 2 caracteres.');
+      this.resenaCorrecta.set(false);
+      return;
+    }
+    if (comentario.length < 10) {
+      this.mensajeResena.set('Escribe una reseña de al menos 10 caracteres.');
+      this.resenaCorrecta.set(false);
+      return;
+    }
+    this.abrirConfirmacion('¿Estás seguro de guardar esta reseña?', () => this.confirmarGuardadoResena());
+  }
+
+  private confirmarGuardadoResena() {
+    const nombre = this.nombreResena.trim();
+    const comentario = this.comentarioResena.trim();
+    const calificacion = this.calificacionResena();
 
     const resena: ResenaSatisfaccion = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -558,6 +656,7 @@ export class ClienteComponent implements OnInit, OnDestroy {
     this.calificacionResena.set(5);
     this.mensajeResena.set('¡Gracias por compartir tu experiencia! Tu reseña quedó guardada en este navegador.');
     this.resenaCorrecta.set(true);
+    this.mostrarToast('Reseña guardada correctamente.');
   }
 
   private claveProducto(producto: Producto): string {

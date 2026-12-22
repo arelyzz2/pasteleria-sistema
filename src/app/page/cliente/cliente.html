@@ -6,7 +6,7 @@
         <path d="M14 24a10 10 0 0 1 20 0M24 8v3M15 12l2 3M33 12l-2 3" />
       </svg>
     </span>
-    <span class="store-brand-name"><strong>Amargo  Capricho</strong><small>Pastelería artesanal</small></span>
+    <span class="store-brand-name"><strong>Dulce Capricho</strong><small>Pastelería artesanal</small></span>
   </a>
 
   <label class="store-search">
@@ -337,7 +337,8 @@
   <div class="satisfaction-layout">
     <form class="satisfaction-form" (ngSubmit)="guardarResena()">
       <label>Tu nombre
-        <input [(ngModel)]="nombreResena" name="nombreResena" autocomplete="name" required maxlength="80" placeholder="¿Cómo te llamas?" />
+        <input [(ngModel)]="nombreResena" name="nombreResena" autocomplete="name"
+               required minlength="2" maxlength="80" placeholder="¿Cómo te llamas?" />
       </label>
       <fieldset class="rating-field">
         <legend>Tu satisfacción</legend>
@@ -352,7 +353,8 @@
         </div>
       </fieldset>
       <label>Tu reseña
-        <textarea [(ngModel)]="comentarioResena" name="comentarioResena" required maxlength="500" rows="4"
+        <textarea [(ngModel)]="comentarioResena" name="comentarioResena"
+                  required minlength="10" maxlength="500" rows="4"
                   placeholder="¿Qué fue lo que más te gustó?"></textarea>
       </label>
       @if (mensajeResena()) {
@@ -427,7 +429,12 @@
   <aside class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title">
     <div class="drawer-header">
       <div><span class="section-kicker">Un gusto para compartir</span><h2 id="cart-title">Tu carrito <small>({{ cantidadCarrito() }})</small></h2></div>
-      <button class="drawer-close" type="button" (click)="cerrarCarrito()" aria-label="Cerrar carrito">×</button>
+      <div class="drawer-header-actions">
+        @if (carrito().length > 0 && !pedidoConfirmado()) {
+          <button class="clear-cart-button" type="button" (click)="vaciarCarrito()">Vaciar pedido</button>
+        }
+        <button class="drawer-close" type="button" (click)="cerrarCarrito()" aria-label="Cerrar carrito">×</button>
+      </div>
     </div>
     @if (pedidoConfirmado()) {
       <div class="cart-empty order-success">
@@ -450,7 +457,9 @@
                 <button type="button" (click)="cambiarCantidad(item.producto, 1)" aria-label="Añadir una unidad">+</button>
               </div>
             </div>
-            <button class="remove-item" type="button" (click)="quitarDelCarrito(item.producto)" aria-label="Quitar producto">×</button>
+            <button class="remove-item" type="button" (click)="quitarDelCarrito(item.producto)" [attr.aria-label]="'Eliminar ' + item.producto.nombre">
+              Eliminar
+            </button>
           </article>
         }
       </div>
@@ -488,12 +497,14 @@
         @if (mensajePedido()) {
           <div class="demo-order-message" role="status">{{ mensajePedido() }}</div>
         }
-        <form class="checkout-form" (ngSubmit)="confirmarPedido()">
+        <form class="checkout-form" (ngSubmit)="solicitarConfirmacionPedido()">
           <label>Tu nombre
-            <input [(ngModel)]="nombreCliente" name="nombreCliente" autocomplete="name" required />
+            <input [(ngModel)]="nombreCliente" name="nombreCliente" autocomplete="name"
+                   required minlength="2" maxlength="80" />
           </label>
           <label>Correo de contacto
-            <input [(ngModel)]="correoCliente" name="correoCliente" type="email" autocomplete="email" required />
+            <input [(ngModel)]="correoCliente" name="correoCliente" type="email"
+                   autocomplete="email" required maxlength="120" />
           </label>
           <label>Indicaciones para personalizar (opcional)
             <textarea [(ngModel)]="personalizacionPedido" name="personalizacionPedido" maxlength="500"
@@ -544,21 +555,47 @@
     <form class="customer-chat-form" (ngSubmit)="enviarMensajeChat()">
       <div class="customer-chat-identity">
         <label>Nombre
-          <input [(ngModel)]="chatNombre" name="chatNombre" autocomplete="name" required />
+          <input [(ngModel)]="chatNombre" name="chatNombre" autocomplete="name"
+                 required minlength="2" maxlength="80" />
         </label>
         <label>Correo
-          <input [(ngModel)]="chatCorreo" name="chatCorreo" type="email" autocomplete="email" required (blur)="cargarMensajesCliente()" />
+          <input [(ngModel)]="chatCorreo" name="chatCorreo" type="email" autocomplete="email"
+                 required maxlength="120" (blur)="cargarMensajesCliente()" />
         </label>
       </div>
       <label class="chat-color-field">Color preferido
         <input type="color" [(ngModel)]="chatColor" name="chatColor" />
       </label>
       <label class="chat-message-field">Tu idea
-        <textarea [(ngModel)]="chatTexto" name="chatTexto" maxlength="1200" required placeholder="Cuéntanos el sabor, fecha o diseño que tienes en mente..."></textarea>
+        <textarea [(ngModel)]="chatTexto" name="chatTexto"
+                  minlength="10" maxlength="1200" required
+                  placeholder="Cuéntanos el sabor, fecha o diseño que tienes en mente..."></textarea>
       </label>
       <button class="send-chat-button" type="submit" [disabled]="chatEnviando()">
         {{ chatEnviando() ? 'Enviando...' : 'Enviar consulta' }}
       </button>
     </form>
   </section>
+}
+
+@if (confirmacionAbierta()) {
+  <div class="confirmation-backdrop" role="presentation" (click)="cancelarConfirmacion()">
+    <section class="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="confirmation-title"
+             (click)="$event.stopPropagation()">
+      <span class="confirmation-icon" aria-hidden="true">?</span>
+      <h2 id="confirmation-title">Confirmar acción</h2>
+      <p>{{ confirmacionMensaje() }}</p>
+      <div class="confirmation-actions">
+        <button type="button" class="confirmation-cancel" (click)="cancelarConfirmacion()">Cancelar</button>
+        <button type="button" class="confirmation-accept" (click)="aceptarConfirmacion()">Aceptar / Confirmar</button>
+      </div>
+    </section>
+  </div>
+}
+
+@if (toastVisible()) {
+  <div class="success-toast" role="status" aria-live="polite">
+    <span aria-hidden="true">✓</span>
+    <strong>{{ toastMensaje() }}</strong>
+  </div>
 }
