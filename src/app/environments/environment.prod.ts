@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'http://localhost:8081/api'
+  apiUrl: 'https://pasteleria-sistema-1.onrender.com/api'
 };
