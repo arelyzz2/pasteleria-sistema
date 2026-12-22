@@ -12,14 +12,16 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(ResponseStatusException.class)
-    public ResponseEntity<Map<String, String>> handle(ResponseStatusException ex) {
+    public ResponseEntity> handle(ResponseStatusException ex) {
         String msg = ex.getReason() != null ? ex.getReason() : "Error";
         return ResponseEntity.status(ex.getStatusCode()).body(Map.of("error", msg));
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String, String>> handleGeneric(Exception ex) {
+    public ResponseEntity> handleGeneric(Exception ex) {
+        ex.printStackTrace();
+        String detalle = ex.getClass().getSimpleName() + ": " + ex.getMessage();
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Error interno del servidor"));
+                .body(Map.of("error", detalle));
     }
 }
