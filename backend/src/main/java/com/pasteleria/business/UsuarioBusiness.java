@@ -1,6 +1,7 @@
 package com.pasteleria.business;
 
 import com.pasteleria.dto.request.LoginRequest;
+import com.pasteleria.dto.request.RegistroRequest;
 import com.pasteleria.dto.response.UsuarioResponse;
 import com.pasteleria.entity.Usuario;
 import com.pasteleria.repository.UsuarioRepository;
@@ -36,6 +37,29 @@ public class UsuarioBusiness {
                 usuario.getNombre(),
                 usuario.getCorreo(),
                 usuario.getRol()
+        );
+    }
+
+    public UsuarioResponse registrar(RegistroRequest request) {
+        String correoNormalizado = request.getCorreo().trim().toLowerCase();
+
+        if (usuarioRepository.findByCorreo(correoNormalizado).isPresent()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El correo ya está registrado");
+        }
+
+        Usuario usuario = new Usuario();
+        usuario.setNombre(request.getNombre().trim());
+        usuario.setCorreo(correoNormalizado);
+        usuario.setPassword(request.getPassword());
+        usuario.setRol("CLIENTE");
+
+        Usuario guardado = usuarioRepository.save(usuario);
+
+        return new UsuarioResponse(
+                guardado.getId(),
+                guardado.getNombre(),
+                guardado.getCorreo(),
+                guardado.getRol()
         );
     }
 }
